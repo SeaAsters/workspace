@@ -342,3 +342,35 @@ pwsh -File clone-repos.ps1 -Category agent -Pull
 **昇腾侧动作**：P0 = 拉取 Hy4-FP8 / Hy4-flash-FP8 实机验证 + 商发分支重同步（注意视觉塔规格差异：本地 27 层/1,152 vs 正式版 ViT 40 层/1,536，本地规格更接近 flash）；P0 合规 = 对外服务前过 Tencent Hy License MaaS 条款；P1 = DFly2 接受率评估、flash 三架构研究。
 
 素材：[`_research/2026-11-23/`](_research/2026-11-23/)（org/delta CSV、commits/releases JSON、HF JSON、Hy4 系 README、LICENSE 原文、scan_r4.py 可重跑）。
+
+---
+
+## 十一、增量扫描（2026-11-23 → 2026-12-07）
+
+**复扫结论**：组织公开仓库 **99 → 106**（**+5 新**：`RiRoPE`、`Hy-Embodied-Apexio-1.0`、`InfraDev`、`SODA`、`HyBioBench`；**+2 补录**：`Hy-MT3`、`Refrain`，两者建于 11-13、上轮快照后才公开，`Refrain` 首次 push 就在快照后 19 分钟）。星标合计 **102,081 → 103,311（+1,230）**；HF `tencent` 新增 **19 模型 + 1 数据集**。**本轮没有新旗舰 LLM，而是四条不同性质的推进**：
+
+| 主线 | 要点 | 详见 |
+|---|---|---|
+| ⭐ **注意力层新切口** | `RiRoPE`（arXiv 2611.37952，11-27）：把"选中 key 按原顺序重索引为连续位置"做进**训练**，相对距离上界 = attention budget；OLMo-3-7B 上 RULER 64K **80.24**（稀疏 RoPE+YaRN 74.10）、**512K 72.17 vs 15.21**，不重训保住 ~90% 的 64K 分数；SM90 融合 kernel + 冻结 OLMES 评测。⚠️ 无 LICENSE、checkpoint 未开源、MLA kernel TODO | [`_research/2026-12-07/Agent&推理详细版（261123-261207）.md`](_research/2026-12-07/Agent&推理详细版（261123-261207）.md) §二 |
+| ⭐ **翻译线换代 + 许可反向放宽** | `Hy-MT3`（11-24 开源，1.8B/7B/30B-A3B）：**38 → 102 语种**，错译 **−43%**、漏译/增译 **−74%**、指令遵从错误 **−40%**；30B-A3B 非思考模式全场最佳（含 Qwen3.8-Max/Kimi-K3.1-Pro/DeepSeek-V4.1-Flash）；游戏本地化（王者荣耀）与图片翻译（VISTA-Bench）双场景；开源 **TransRubric**；`LICENSE.txt` 明写 **纯 Apache-2.0、无额外限制**（与 Hy4 系 MaaS 条款相反） | 同上 §三 |
+| ⭐ **具身线回归：轻快脑 + 可插拔慢脑** | `Hy-Embodied-Apexio-1.0`（11-27 建、**12-03 代码+权重**）：Robotics X · **福田实验室** · Hy Team；PerAction 常开（`nano` 0.47B/7.8 ms、`m` 3.26B/28.1 ms，≥15 Hz）+ Cognition 按需（Sys1 32 goal token、Sys2 可外接）+ Reflex；真机长程 **95%**（Sys2 token **−74%**）、唤醒 95%/100%、RoboTwin 2.0 **79.4%**、真机双臂 **83.3%（+16.6 vs π0.5）**；**任意 OpenAI 兼容 VLM/agent 可作 Sys2**（DeepSeek Harness 已集成）；HF **9 权重** | 同上 §四 |
+| ⭐ **评测进入基础设施级 + 自家模型上自家榜** | `InfraDev`（36 个取自 Megatron-LM/vLLM/verl **已合并 PR** 的任务 + hidden probes，8 卡节点，arXiv 2610.36589）；`HyBioBench`（**19 任务**，专家 R−2σ 阈值**评测前锁死**，主指标+全部子指标同时达标；统一 Claude Code + 1M ctx + 5 次试验）：GPT-6 Astra 78.5% > GPT-6.1 Sol 72.3% > Qwen4-Max 56.9% > **Hy4 50.8%（$2.50）** > K3.1 41.5% > DeepSeek-V4.1-Flash / GLM-5.3 36.9% | 同上 §五 |
+| 其他增量 | `Hyra` 2.0 产物线（**HyProver** 11-26、**HyFF V1.5** 12-01 力 MAE 4.57 meV/Å@15.5×、**HYM140** 52 个 Hy4 解、HyEEG 三尺度前三，★314）；`FlashTopK` **v0.1.0 上 PyPI**（+SM100 短 q/kv 优化）；`UniRL` Cosmos3 文生图/图生视频 trainside + PE 图像感知；`SODA`（EMNLP 2026 SAC Highlight）；`Refrain`（A²O 单次扩散 + SDC 指标）；`HiLS-Attention` 自曝"chunk-wise 长程仍落后 token-wise DSA" | 同上 §六~§八 |
+| Hy4 收尾 | **12-02：Hy4 系单日 Tokens 破 100 万亿**（flash 首日 50 万亿；OpenCode 两周 125 万亿 / 16.48 万用户）；AngelSlim 开源 GGUF，**flash 最小版权重 ≈原版 30%**；**11-26 README 删除"video understanding"**，只保留图文（官方"视觉理解"= 图像）；GitCode 徽章改 AtomGit | 同上 §九 |
+| HF 侧 | WeMM-Ecom 五档 **GPTQ**（0.8B/2B/4B/9B/35B-A3B）、WePocketModel **MLX**、OmniEVIE-4B、元宝 Reranker v1.5（0.4B/2B）、Apexio 九权重、数据集 `PMOI-Bench` | 同上 §十 |
+
+**上轮判断兑现情况**：⑳ 双模型结构 → **兑现并量化**（100T/日、成本 1/20、定价 0.5/2/0.02）；㉑ 开源开放度收窄 → **需分产品线修订**（仅旗舰 LLM 收窄，`Hy-MT3`/`Apexio`/`SODA`/`InfraDev` 都是纯 Apache-2.0）；㉒ DFly2 第三投机路线 → **维持但本轮无增量**；**⑪ "混元造基准、自家模型缺席" → 部分推翻**（HyBioBench 中 Hy4 上同一张表）；⑬ API/产品先行 → **再次验证**（Hy-MT3 权重 11-17 建、11-24 官宣）。
+
+**本轮新增判断**：**㉓ 位置编码 × 稀疏注意力成为独立切口**（与"选哪些 key"正交、可叠加：FlashTopK 选 key / RiRoPE 定位置 / DFly2 复用 KV+index）；**㉔ 具身走"轻快脑 + 可插拔慢脑"**（固定 0.47–3.26B PerAction，认知交给任意 agent，首次给出可复用接口层而非再训端到端 VLA）；**㉕ 评测进"基础设施级 + 前置阈值"**（真实合并 PR + hidden probes；阈值在评测前锁定、主/子指标同时达标）；**㉖ 端侧三件套成型**（30% 权重 GGUF / 全系 FP8·GGUF / MLX）。
+
+**本轮踩到的坑（写给下一次扫描）**：
+
+- ⚠️ **边界仓库再现**：`Refrain` 首次 push 在快照后 **19 分钟**、`Hy-MT3` 权重 11-17 建仓 11-24 才公开——**delta 里的 `MISSED-IN-BASELINE` 必须每次跑**，否则会永久漏掉这类仓库。
+- ⚠️ **`LICENSE.txt` / 无 LICENSE 并存**：`Hy-MT3` 用 `LICENSE.txt`（API 报 `NOASSERTION`，实为纯 Apache-2.0）；`RiRoPE`/`HyBioBench`/`Refrain` 三仓**根本没有 license 文件**——查许可要读 `contents/` 列表，不能只看 API `license` 字段。
+- ⚠️ **README "改动"可能是错字**：三个世界模型仓库 11-25 的提交只是 "Wechat → WeChat"（+1 −1）——`pushed_at` 变化必须落到文件级 diff 才能定性。
+- ⚠️ **分支推送 ≠ 主线更新**：`AuK` 的 `pushed_at=12-01` 来自 5 个 `dev-*`/`feat/*` 分支，`main` HEAD 仍是 11-10。
+- ⚠️ **评测口径不对等**：`HyBioBench` 中 Hy4 用 `high`、GPT 系用 `max`——引用名次必须带推理强度与成本列。
+
+**昇腾侧动作**：P1 = ①把 RiRoPE 的"位置重索引"思路套到 NPU 稀疏注意力（SFA）路径验证 512K 外推；②Hy-MT3 全系 GGUF/FP8 端侧翻译落地（GGUF 下载已 10 万级）；③FlashTopK 的 NPU 侧 top-k 对应实现。P2 = Hy4-flash 30% 权重与 NPU 量化格式对接、Apexio `nano`(0.47B) 的单步时延评估。
+
+素材：[`_research/2026-12-07/`](_research/2026-12-07/)（org/delta CSV、commits/releases JSON、HF JSON、19 份 README/LICENSE 快照、README 差异、arXiv XML、`scan_r5.py` / `probe_r5.py` / `diff_readmes_r5.py` / `reconcile_r5.py` 可重跑脚本）。
