@@ -1,0 +1,3721 @@
+{
+ "repository": "sgl-project/sglang",
+ "repositories": [
+  "sgl-project/sglang"
+ ],
+ "topic": "sampling",
+ "window_semantics": "UTC [2026-11-27T01:49:24Z, cutoff)",
+ "start_utc": "2026-11-27T01:49:24Z",
+ "end_utc_exclusive": "2026-12-11T02:11:44Z",
+ "cutoff_utc": "2026-12-11T02:11:44Z",
+ "main_sha": "c54f69e493e8c9bc74597ab9b69e554cb658824f",
+ "main_shas": {
+  "sgl-project/sglang": "c54f69e493e8c9bc74597ab9b69e554cb658824f"
+ },
+ "main_observed_utc": "2026-12-11T02:11:44Z",
+ "baseline": "接续 2026-11-27 采样 mask 报告；采样 mask 仅跟踪 SGLang",
+ "record_count": 6,
+ "classification_counts": {
+  "本期新建": 6
+ },
+ "records": [
+  {
+   "repository": "sgl-project/sglang",
+   "number": 54739,
+   "kind": "pr",
+   "title": "[Fix] dflash: Capture sampling masks from adjusted verify inputs",
+   "url": "https://github.com/sgl-project/sglang/pull/54739",
+   "topic": "sampling",
+   "priority": "P0",
+   "classification": "本期新建",
+   "activity": "新建（深读：mask 必须描述 verify 实际输入）",
+   "created_at": "2026-12-02T16:02:24Z",
+   "period_end_state": "open",
+   "current_state": "open",
+   "current_state_fetched_separately": true,
+   "merged_at": null,
+   "closed_at": null,
+   "base_ref": "main",
+   "head_sha": "e8ad4496aa2ae5d66e657ce49d4f128aa68c261f",
+   "merged_by": null,
+   "additions": 266,
+   "deletions": 4,
+   "draft": false,
+   "labels": [
+    "npu"
+   ],
+   "event_types": {
+    "renamed": 1,
+    "ready_for_review": 1
+   },
+   "events": [
+    {
+     "date": "2026-12-02T16:09:27Z",
+     "type": "renamed",
+     "url": "https://api.github.com/repos/sgl-project/sglang/issues/events/37981497768",
+     "body": null,
+     "sha": null,
+     "actor": "Antonioxv"
+    },
+    {
+     "date": "2026-12-02T19:27:01Z",
+     "type": "ready_for_review",
+     "url": "https://api.github.com/repos/sgl-project/sglang/issues/events/37999377178",
+     "body": null,
+     "sha": null,
+     "actor": "Antonioxv"
+    }
+   ],
+   "commits": [
+    {
+     "sha": "3027178d2d4819f75a3da0c97f267e299eaea6e0",
+     "subject": "[speculative] Capture DFlash/DSpark sampling masks from adjusted verify inputs",
+     "date": "2026-12-02T14:20:31Z"
+    },
+    {
+     "sha": "e8ad4496aa2ae5d66e657ce49d4f128aa68c261f",
+     "subject": "test(spec): add unit tests for adjusted speculative sampling mask capture",
+     "date": "2026-12-02T19:26:45Z"
+    }
+   ],
+   "changed_files_current_head": [
+    "python/sglang/srt/speculative/dflash_worker_v2.py",
+    "python/sglang/srt/speculative/dspark_components/dspark_worker_v2.py",
+    "test/registered/unit/spec/test_spec_sampling_mask_adjusted_inputs.py"
+   ],
+   "analysis_current_design": "[Fix] dflash: Capture sampling masks from adjusted verify inputs（Fixes #54724）。**本期深读对象**。verify 阶段在采样前会走一层 sampling pipeline（watermark 可能返回**新的** logits 张量并标记「已过滤行」，同时把 sampling_info 收窄到真正参与 verify 的行）。改前 DFlash/DSpark 用 `logits_output.next_token_logits`（原始 buffer）与**外层** `batch.sampling_info` 构造 mask，于是 mask 描述的是**未调整**的分布。修法：DFlash 删掉 `sampling_info = batch.sampling_info`，改用 pipeline 产出的 `info` 与 `next_token_logits=None if argmax_on_shard else logits`；DSpark 改用 `target_logits`。新增 263 行单测，用「watermark 返回带 -inf 列的新张量」复现：stub 的 accept 断言 `verify_logits is adjusted_logits`、`sampling_info is not info`、`sampling_info.top_ps == [1.0]`。",
+   "npu": "需实测：Ascend 的 DFlash/DSpark verify 路径（含 fixed Ascend verifier）必须保证 mask 取自**与 verify 相同的**调整后输入；否则 mask 的 support 与实际采样分布不一致，trainer 的 off-policy 校正会基于不存在的 token 概率。",
+   "validation": "作者侧 CPU 单测（`test_spec_sampling_mask_adjusted_inputs.py`，263 行）；本期未复测。",
+   "evidence": "本 JSON 的 events / commits / changed_files_current_head 为结构化证据；扫描脚本与说明见仓库内 RL-feature/_scan-2026-12-11/README.md，原始 patch 与 API 缓存只保留在本地工作区（未入库）。"
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 54724,
+   "kind": "issue",
+   "title": "[Bug] DFlashWorkerV2 and DSparkWorkerV2 capture speculative sampling masks from pre-adjust logits/sampling_info",
+   "url": "https://github.com/sgl-project/sglang/issues/54724",
+   "topic": "sampling",
+   "priority": "P0",
+   "classification": "本期新建",
+   "activity": "新建 bug 报告",
+   "created_at": "2026-12-02T14:31:44Z",
+   "period_end_state": "open",
+   "current_state": "open",
+   "current_state_fetched_separately": true,
+   "merged_at": null,
+   "closed_at": null,
+   "base_ref": null,
+   "head_sha": null,
+   "merged_by": null,
+   "additions": null,
+   "deletions": null,
+   "draft": null,
+   "labels": [],
+   "event_types": {
+    "cross-referenced": 1
+   },
+   "events": [
+    {
+     "date": "2026-12-02T16:02:26Z",
+     "type": "cross-referenced",
+     "url": null,
+     "body": null,
+     "sha": null,
+     "actor": "Antonioxv"
+    }
+   ],
+   "commits": [],
+   "changed_files_current_head": [],
+   "analysis_current_design": "[Bug] DFlashWorkerV2 与 DSparkWorkerV2 从**pre-adjust** 的 logits / sampling_info 捕获投机 mask。最直观的后果：某个 token 在原始 top_p 下被排除、在调整后是合法的，mask 却会记成「不可能」，训练侧据此做校正会出错。",
+   "npu": "缺失：Ascend 侧同一路径需要按 #54739 的逻辑核对。",
+   "validation": "复现由 #54739 的新单测覆盖。",
+   "evidence": "本 JSON 的 events / commits / changed_files_current_head 为结构化证据；扫描脚本与说明见仓库内 RL-feature/_scan-2026-12-11/README.md，原始 patch 与 API 缓存只保留在本地工作区（未入库）。"
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 56799,
+   "kind": "pr",
+   "title": "[Feat] [NPU] eagle: Capture sampling masks with the fixed Ascend verifier",
+   "url": "https://github.com/sgl-project/sglang/pull/56799",
+   "topic": "sampling",
+   "priority": "P0",
+   "classification": "本期新建",
+   "activity": "新建（NPU mask 捕获）",
+   "created_at": "2026-12-09T18:11:44Z",
+   "period_end_state": "open",
+   "current_state": "open",
+   "current_state_fetched_separately": true,
+   "merged_at": null,
+   "closed_at": null,
+   "base_ref": "main",
+   "head_sha": "04e19f11c0f86f58774c95cc9b7ffe1221cb333e",
+   "merged_by": null,
+   "additions": 184,
+   "deletions": 15,
+   "draft": false,
+   "labels": [
+    "deepseek",
+    "speculative-decoding",
+    "npu",
+    "jit-kernel"
+   ],
+   "event_types": {
+    "ready_for_review": 1,
+    "head_ref_force_pushed": 1
+   },
+   "events": [
+    {
+     "date": "2026-12-10T09:26:58Z",
+     "type": "ready_for_review",
+     "url": "https://api.github.com/repos/sgl-project/sglang/issues/events/38867509222",
+     "body": null,
+     "sha": null,
+     "actor": "SeaAsters"
+    },
+    {
+     "date": "2026-12-10T13:09:28Z",
+     "type": "head_ref_force_pushed",
+     "url": "https://api.github.com/repos/sgl-project/sglang/issues/events/38890282871",
+     "body": null,
+     "sha": "888213fa93d113db54dded533e58022cfe01c7b0",
+     "actor": "SeaAsters"
+    }
+   ],
+   "commits": [
+    {
+     "sha": "888213fa93d113db54dded533e58022cfe01c7b0",
+     "subject": "Capture Ascend EAGLE sampling masks on the native tree verifier",
+     "date": "2026-12-10T12:58:29Z"
+    },
+    {
+     "sha": "04e19f11c0f86f58774c95cc9b7ffe1221cb333e",
+     "subject": "Move Ascend tree sampling-mask imports to module scope",
+     "date": "2026-12-10T13:20:38Z"
+    }
+   ],
+   "changed_files_current_head": [
+    "python/sglang/kernels/ops/speculative/verify_sampling.py",
+    "python/sglang/srt/managers/scheduler_components/internal_state.py",
+    "python/sglang/srt/speculative/eagle_utils.py",
+    "python/sglang/srt/speculative/spec_sampling_mask.py",
+    "test/registered/unit/spec/test_ascend_tree_sampling_mask.py"
+   ],
+   "analysis_current_design": "[Feat] [NPU] eagle: Capture sampling masks with the fixed Ascend verifier。把采样 mask 捕获接到 Ascend 的 fixed verifier 上，并配套 #56798（CUDA 侧更多 verifier 模式）、#56791（top-p-only）、#56790（无界 min-p）。这是 #43517 合入后 Ascend mask 能力的继续扩展，值得单独跟进。",
+   "npu": "**这是本期最该在 Ascend 上看的一条**：mask 捕获在不同 verifier 模式下的 support 必须一致，建议按模式逐个比对。",
+   "validation": "作者侧单测；本期未复测。",
+   "evidence": "本 JSON 的 events / commits / changed_files_current_head 为结构化证据；扫描脚本与说明见仓库内 RL-feature/_scan-2026-12-11/README.md，原始 patch 与 API 缓存只保留在本地工作区（未入库）。"
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 56790,
+   "kind": "pr",
+   "title": "[Feat] Sampling: Support unbounded min-p sampling-mask capture",
+   "url": "https://github.com/sgl-project/sglang/pull/56790",
+   "topic": "sampling",
+   "priority": "P1",
+   "classification": "本期新建",
+   "activity": "新建（无界 min-p）",
+   "created_at": "2026-12-09T18:04:13Z",
+   "period_end_state": "open",
+   "current_state": "open",
+   "current_state_fetched_separately": true,
+   "merged_at": null,
+   "closed_at": null,
+   "base_ref": "main",
+   "head_sha": "1523f06d5b6fd25e47fca60b7d8e2b88a35f6df9",
+   "merged_by": null,
+   "additions": 542,
+   "deletions": 41,
+   "draft": false,
+   "labels": [
+    "documentation",
+    "npu"
+   ],
+   "event_types": {
+    "commented": 1,
+    "renamed": 1,
+    "ready_for_review": 1
+   },
+   "events": [
+    {
+     "date": "2026-12-09T18:04:21Z",
+     "type": "commented",
+     "url": "https://github.com/sgl-project/sglang/pull/56790#issuecomment-7560937711",
+     "body": "<!-- mintlify-fork-preview-approval -->\n### Preview approval required\n\nThis pull request comes from a fork, so Mintlify won't build a preview until someone with write access approves commit `1523f06`.\n\n[Approve preview](https://github.com/sgl-project/sglang/pull/56790/checks?check_run_id=149199999086)",
+     "sha": null,
+     "actor": "mintlify[bot]"
+    },
+    {
+     "date": "2026-12-10T09:26:44Z",
+     "type": "renamed",
+     "url": "https://api.github.com/repos/sgl-project/sglang/issues/events/38867486763",
+     "body": null,
+     "sha": null,
+     "actor": "SeaAsters"
+    },
+    {
+     "date": "2026-12-10T09:26:54Z",
+     "type": "ready_for_review",
+     "url": "https://api.github.com/repos/sgl-project/sglang/issues/events/38867503288",
+     "body": null,
+     "sha": null,
+     "actor": "SeaAsters"
+    }
+   ],
+   "commits": [
+    {
+     "sha": "52e61f4a05591cc76ad43152ef22ad98170e07b7",
+     "subject": "[Feat] sampling: Admit top-p-only masks within the existing output cap",
+     "date": "2026-11-26T16:03:28Z"
+    },
+    {
+     "sha": "e8242c10c82fe31378797c7aa2c85991c5163edd",
+     "subject": "Validate sampling masks against the PD first-token source",
+     "date": "2026-11-26T16:39:01Z"
+    },
+    {
+     "sha": "4b07f1e9a533c1f1556e308bc4019951e56de935",
+     "subject": "Delegate speculative producer limits to the verifier admission check",
+     "date": "2026-11-26T16:41:02Z"
+    },
+    {
+     "sha": "d2801bd457a2be8391adb9c5c8cbcb915aa0d445",
+     "subject": "Cover zero-token prefill and require the routed overflow error",
+     "date": "2026-11-26T16:47:04Z"
+    },
+    {
+     "sha": "57dc4e1bd3632fa41c7f50375b22962f697c1db2",
+     "subject": "Skip first-token capture when a local prefill returns zero tokens",
+     "date": "2026-11-26T17:07:33Z"
+    },
+    {
+     "sha": "6ac2751dd33e1a71dbda5992f0f15b4f3913a8b9",
+     "subject": "Merge remote-tracking branch 'upstream/main' into pr-candidate-53405",
+     "date": "2026-11-30T15:25:23Z"
+    },
+    {
+     "sha": "33d8d7fb40fbe5f433bb90feaf3d5a4e9cb3a9ca",
+     "subject": "Return empty sampling rows for zero-output ordinary requests",
+     "date": "2026-11-30T15:36:18Z"
+    },
+    {
+     "sha": "9f8152da08c4246e343f4e1e8a5a0c607980278f",
+     "subject": "Merge remote-tracking branch 'refs/remotes/pr-ready/main' into prepared/pr53405-20261202",
+     "date": "2026-12-02T02:47:59Z"
+    },
+    {
+     "sha": "f3bec964cd67adcc45c0f2a41598d181b5af7c8d",
+     "subject": "Merge remote-tracking branch 'refs/remotes/pr-ready/p53418' into prepared/pr53405-20261202",
+     "date": "2026-12-02T02:48:08Z"
+    },
+    {
+     "sha": "c1c99109409c994dfca06ae4984f1a3c1fbf5f8f",
+     "subject": "[Refactor] sampling: Unify zero-output sampling mask handling",
+     "date": "2026-12-02T02:51:05Z"
+    },
+    {
+     "sha": "284a4a61d02ec6c744bb006c4258a22f7f302ffa",
+     "subject": "[Test] sampling: Shut down sampling fixtures gracefully",
+     "date": "2026-12-02T02:54:08Z"
+    },
+    {
+     "sha": "41953fe44b9d66580fd7f31bad4da0c2ad8e1e8e",
+     "subject": "[Test] Document observable regression contracts",
+     "date": "2026-12-02T02:58:06Z"
+    },
+    {
+     "sha": "ddf81020d515635291e015967bb6fd582cdee5f5",
+     "subject": "[Fix] sampling: Harden PD row admission and mixed top-k capture",
+     "date": "2026-12-02T15:46:01Z"
+    },
+    {
+     "sha": "14704ddab15bcd598f7d8301cf2fe84d6a1693ea",
+     "subject": "[Fix] sampling: Separate mask admission and consolidate tests",
+     "date": "2026-12-03T12:00:42Z"
+    },
+    {
+     "sha": "ce137dd38e9fe9d18bcbd91c274a88753eec0df1",
+     "subject": "[Test] disaggregation: Isolate NIXL sampling-mask fixture",
+     "date": "2026-12-09T08:14:06Z"
+    },
+    {
+     "sha": "75050515295b83b036fbf0b31370cddfcecf6e5c",
+     "subject": "Merge remote-tracking branch 'community/main' into HEAD",
+     "date": "2026-12-09T10:21:51Z"
+    },
+    {
+     "sha": "ab217535a81b38a6f3ec51da0a5cd487a93fd0dd",
+     "subject": "[Test] sampling: complete scheduler fixture for current admission path",
+     "date": "2026-12-09T10:30:09Z"
+    },
+    {
+     "sha": "3161b347056dead4bbb20c472a9c4de02bfa8ebc",
+     "subject": "[Test] sampling: remove redundant backend override",
+     "date": "2026-12-09T17:45:11Z"
+    },
+    {
+     "sha": "92c7bf05311f5b8506c5ab3935e8a36f57bf61e6",
+     "subject": "Support ordinary sampling masks with unbounded min-p",
+     "date": "2026-12-09T17:55:38Z"
+    },
+    {
+     "sha": "af781278f2a991e56abb473f08395aa72edb331d",
+     "subject": "[Test] sampling: name the API value that disables top-k",
+     "date": "2026-12-10T02:14:25Z"
+    },
+    {
+     "sha": "6ee37a7f86fe63ed44b7fbfe68b7bd2c41cde905",
+     "subject": "Merge main and preserve sampling renormalization guards",
+     "date": "2026-12-10T03:52:03Z"
+    },
+    {
+     "sha": "9580c58e90f3a43d6e37e273a15a9e6073c39f0a",
+     "subject": "Merge remote-tracking branch 'community/pr53405-live' into feat/sampling-unbounded-min-p-20261210",
+     "date": "2026-12-10T09:21:55Z"
+    },
+    {
+     "sha": "1523f06d5b6fd25e47fca60b7d8e2b88a35f6df9",
+     "subject": "[Test] sampling: trim redundant admission cases and exercise min-p",
+     "date": "2026-12-10T13:46:59Z"
+    }
+   ],
+   "changed_files_current_head": [
+    "docs/docs/basic_usage/openai_api_completions.mdx",
+    "python/sglang/srt/disaggregation/utils.py",
+    "python/sglang/srt/layers/sampler.py",
+    "python/sglang/srt/managers/scheduler.py",
+    "python/sglang/srt/managers/scheduler_components/batch_result_processor.py",
+    "python/sglang/srt/sampling/sampling_params.py",
+    "python/sglang/srt/speculative/spec_sampling_mask.py",
+    "test/registered/disaggregation/test_disaggregation_basic.py",
+    "test/registered/disaggregation/test_disaggregation_nixl.py",
+    "test/registered/npu/rl/sampling_mask/test_npu_sampling_mask.py",
+    "test/registered/sampling/test_sampling_mask.py",
+    "test/registered/unit/managers/test_scheduler_sampling_mask_validation.py",
+    "test/registered/unit/sampling/test_sampling_params.py",
+    "test/registered/unit/sampling/test_torch_sampling_top_k_bound.py"
+   ],
+   "analysis_current_design": "[Feat] Sampling: Support unbounded min-p sampling-mask capture。此前 min-p 的 mask 捕获受上界限制，本条放开。",
+   "npu": "需实测：Ascend 的 min-p 路径需同样支持无界捕获，且 support 与采样一致。",
+   "validation": "本期未复测。",
+   "evidence": "本 JSON 的 events / commits / changed_files_current_head 为结构化证据；扫描脚本与说明见仓库内 RL-feature/_scan-2026-12-11/README.md，原始 patch 与 API 缓存只保留在本地工作区（未入库）。"
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 56791,
+   "kind": "pr",
+   "title": "[Feat] Speculative decoding: Support top-p-only sampling masks in DFlash and DSpark",
+   "url": "https://github.com/sgl-project/sglang/pull/56791",
+   "topic": "sampling",
+   "priority": "P1",
+   "classification": "本期新建",
+   "activity": "新建（top-p-only mask）",
+   "created_at": "2026-12-09T18:06:41Z",
+   "period_end_state": "open",
+   "current_state": "open",
+   "current_state_fetched_separately": true,
+   "merged_at": null,
+   "closed_at": null,
+   "base_ref": "main",
+   "head_sha": "5f1c5e4bef31922732a533f7f4d60ff3558fb33d",
+   "merged_by": null,
+   "additions": 885,
+   "deletions": 66,
+   "draft": false,
+   "labels": [
+    "documentation",
+    "npu"
+   ],
+   "event_types": {
+    "commented": 3,
+    "cross-referenced": 1,
+    "renamed": 1,
+    "ready_for_review": 1
+   },
+   "events": [
+    {
+     "date": "2026-12-09T18:06:47Z",
+     "type": "commented",
+     "url": "https://github.com/sgl-project/sglang/pull/56791#issuecomment-7561003857",
+     "body": "<!-- mintlify-fork-preview-approval -->\n### Preview approval required\n\nThis pull request comes from a fork, so Mintlify won't build a preview until someone with write access approves commit `5f1c5e4`.\n\n[Approve preview](https://github.com/sgl-project/sglang/pull/56791/checks?check_run_id=149200271121)",
+     "sha": null,
+     "actor": "mintlify[bot]"
+    },
+    {
+     "date": "2026-12-09T18:12:16Z",
+     "type": "cross-referenced",
+     "url": null,
+     "body": null,
+     "sha": null,
+     "actor": "SeaAsters"
+    },
+    {
+     "date": "2026-12-10T09:26:44Z",
+     "type": "renamed",
+     "url": "https://api.github.com/repos/sgl-project/sglang/issues/events/38867486634",
+     "body": null,
+     "sha": null,
+     "actor": "SeaAsters"
+    },
+    {
+     "date": "2026-12-10T09:37:56Z",
+     "type": "ready_for_review",
+     "url": "https://api.github.com/repos/sgl-project/sglang/issues/events/38868619392",
+     "body": null,
+     "sha": null,
+     "actor": "SeaAsters"
+    },
+    {
+     "date": "2026-12-10T09:38:24Z",
+     "type": "commented",
+     "url": "https://github.com/sgl-project/sglang/pull/56791#issuecomment-7581681165",
+     "body": "<!-- pr-check-comment runs=48516537461 -->\nRequired checks failed on bb18eee; this PR cannot be merged until they pass.\n\n**PR title** ([run](https://github.com/sgl-project/sglang/actions/runs/48516537461))\n> PR title must use \"[Type] scope: title\" or \"[Type] [Hardware] scope: title\". Type must be one of: Feat, Fix, Refactor, Perf, Doc, Test, CI, Chore, Misc. Scope is required and may be any module or model name, with unrestricted letter case (letters, numbers, dots, underscores, slashes, or hyphens). Hardware is optional; use a single tag without spaces. Use uppercase hardware tags (AMD, NVIDIA, NPU, MI300X), except for exactly these four spellings: Intel, Apple, Huawei, Ascend. Reverts must use GitHub's default format: Revert \"original title\". Use one space between fields and after the colon, with a non-empty title and no leading or trailing whitespace. Examples: \"[Fix] attention: Fix K…",
+     "sha": null,
+     "actor": "github-actions[bot]"
+    },
+    {
+     "date": "2026-12-10T13:48:03Z",
+     "type": "commented",
+     "url": "https://github.com/sgl-project/sglang/pull/56791#issuecomment-7588114287",
+     "body": "<!-- pr-check-comment runs=48560234337 -->\nRequired checks failed on 5f1c5e4; this PR cannot be merged until they pass.\n\n**PR title** ([run](https://github.com/sgl-project/sglang/actions/runs/48560234337))\n> PR title must use \"[Type] scope: title\" or \"[Type] [Hardware] scope: title\". Type must be one of: Feat, Fix, Refactor, Perf, Doc, Test, CI, Chore, Misc. Scope is required and may be any module or model name, with unrestricted letter case (letters, numbers, dots, underscores, slashes, or hyphens). Hardware is optional; use a single tag without spaces. Use uppercase hardware tags (AMD, NVIDIA, NPU, MI300X), except for exactly these four spellings: Intel, Apple, Huawei, Ascend. Reverts must use GitHub's default format: Revert \"original title\". Use one space between fields and after the colon, with a non-empty title and no leading or trailing whitespace. Examples: \"[Fix] attention: Fix K…",
+     "sha": null,
+     "actor": "github-actions[bot]"
+    }
+   ],
+   "commits": [
+    {
+     "sha": "57dc4e1bd3632fa41c7f50375b22962f697c1db2",
+     "subject": "Skip first-token capture when a local prefill returns zero tokens",
+     "date": "2026-11-26T17:07:33Z"
+    },
+    {
+     "sha": "6ac2751dd33e1a71dbda5992f0f15b4f3913a8b9",
+     "subject": "Merge remote-tracking branch 'upstream/main' into pr-candidate-53405",
+     "date": "2026-11-30T15:25:23Z"
+    },
+    {
+     "sha": "33d8d7fb40fbe5f433bb90feaf3d5a4e9cb3a9ca",
+     "subject": "Return empty sampling rows for zero-output ordinary requests",
+     "date": "2026-11-30T15:36:18Z"
+    },
+    {
+     "sha": "9f8152da08c4246e343f4e1e8a5a0c607980278f",
+     "subject": "Merge remote-tracking branch 'refs/remotes/pr-ready/main' into prepared/pr53405-20261202",
+     "date": "2026-12-02T02:47:59Z"
+    },
+    {
+     "sha": "f3bec964cd67adcc45c0f2a41598d181b5af7c8d",
+     "subject": "Merge remote-tracking branch 'refs/remotes/pr-ready/p53418' into prepared/pr53405-20261202",
+     "date": "2026-12-02T02:48:08Z"
+    },
+    {
+     "sha": "c1c99109409c994dfca06ae4984f1a3c1fbf5f8f",
+     "subject": "[Refactor] sampling: Unify zero-output sampling mask handling",
+     "date": "2026-12-02T02:51:05Z"
+    },
+    {
+     "sha": "284a4a61d02ec6c744bb006c4258a22f7f302ffa",
+     "subject": "[Test] sampling: Shut down sampling fixtures gracefully",
+     "date": "2026-12-02T02:54:08Z"
+    },
+    {
+     "sha": "41953fe44b9d66580fd7f31bad4da0c2ad8e1e8e",
+     "subject": "[Test] Document observable regression contracts",
+     "date": "2026-12-02T02:58:06Z"
+    },
+    {
+     "sha": "ddf81020d515635291e015967bb6fd582cdee5f5",
+     "subject": "[Fix] sampling: Harden PD row admission and mixed top-k capture",
+     "date": "2026-12-02T15:46:01Z"
+    },
+    {
+     "sha": "14704ddab15bcd598f7d8301cf2fe84d6a1693ea",
+     "subject": "[Fix] sampling: Separate mask admission and consolidate tests",
+     "date": "2026-12-03T12:00:42Z"
+    },
+    {
+     "sha": "ce137dd38e9fe9d18bcbd91c274a88753eec0df1",
+     "subject": "[Test] disaggregation: Isolate NIXL sampling-mask fixture",
+     "date": "2026-12-09T08:14:06Z"
+    },
+    {
+     "sha": "75050515295b83b036fbf0b31370cddfcecf6e5c",
+     "subject": "Merge remote-tracking branch 'community/main' into HEAD",
+     "date": "2026-12-09T10:21:51Z"
+    },
+    {
+     "sha": "ab217535a81b38a6f3ec51da0a5cd487a93fd0dd",
+     "subject": "[Test] sampling: complete scheduler fixture for current admission path",
+     "date": "2026-12-09T10:30:09Z"
+    },
+    {
+     "sha": "3161b347056dead4bbb20c472a9c4de02bfa8ebc",
+     "subject": "[Test] sampling: remove redundant backend override",
+     "date": "2026-12-09T17:45:11Z"
+    },
+    {
+     "sha": "6715744ee5c36dab55827b43315e6d2e491ccd2b",
+     "subject": "Fix speculative sampling-mask truncation in mixed top-k batches",
+     "date": "2026-12-01T08:45:46Z"
+    },
+    {
+     "sha": "0e63294ffc1c2c76ba67649f4122b883379430ce",
+     "subject": "Admit bounded DSpark top-p-only sampling masks",
+     "date": "2026-12-09T18:04:21Z"
+    },
+    {
+     "sha": "52486f1ace2241c424aafc6aa030300f6606a71a",
+     "subject": "Allow DFlash top-p-only masks on sampling-capable verifiers",
+     "date": "2026-12-09T18:07:35Z"
+    },
+    {
+     "sha": "af781278f2a991e56abb473f08395aa72edb331d",
+     "subject": "[Test] sampling: name the API value that disables top-k",
+     "date": "2026-12-10T02:14:25Z"
+    },
+    {
+     "sha": "6ee37a7f86fe63ed44b7fbfe68b7bd2c41cde905",
+     "subject": "Merge main and preserve sampling renormalization guards",
+     "date": "2026-12-10T03:52:03Z"
+    },
+    {
+     "sha": "80026f4affedfcd1681e9402b9b86ec891f20520",
+     "subject": "Merge remote-tracking branch 'community/pr53405-live' into feat/dflash-mask-admission-20261210",
+     "date": "2026-12-10T09:21:57Z"
+    },
+    {
+     "sha": "1695ca819365b5908ae37d969161328fb4e496da",
+     "subject": "Align shared speculative overflow tests with current capture API",
+     "date": "2026-12-10T09:23:28Z"
+    },
+    {
+     "sha": "167b336b60693309982f9c40698c6f998b31d8dc",
+     "subject": "Cover the configured cap for unbounded speculative capture",
+     "date": "2026-12-10T09:23:50Z"
+    },
+    {
+     "sha": "8f22944d77e87f8649c7c7f575ab3da440a2b0b1",
+     "subject": "Use a token within the tied nucleus for the overflow assertion",
+     "date": "2026-12-10T09:24:07Z"
+    },
+    {
+     "sha": "bb18eee49b58ddee8c8ba2b2fb09684e5359c473",
+     "subject": "Set top-p-only sampling facts in the capacity test",
+     "date": "2026-12-10T09:25:40Z"
+    },
+    {
+     "sha": "5f1c5e4bef31922732a533f7f4d60ff3558fb33d",
+     "subject": "Reuse speculative probability construction and trim mask tests",
+     "date": "2026-12-10T13:47:29Z"
+    }
+   ],
+   "changed_files_current_head": [
+    "docs/docs/basic_usage/openai_api_completions.mdx",
+    "python/sglang/srt/disaggregation/utils.py",
+    "python/sglang/srt/layers/sampler.py",
+    "python/sglang/srt/managers/scheduler.py",
+    "python/sglang/srt/managers/scheduler_components/batch_result_processor.py",
+    "python/sglang/srt/sampling/sampling_batch_info.py",
+    "python/sglang/srt/sampling/sampling_params.py",
+    "python/sglang/srt/sampling/sampling_params_pool.py",
+    "python/sglang/srt/speculative/dflash_utils.py",
+    "python/sglang/srt/speculative/spec_sampling_mask.py",
+    "test/registered/disaggregation/test_disaggregation_basic.py",
+    "test/registered/disaggregation/test_disaggregation_nixl.py",
+    "test/registered/npu/rl/sampling_mask/test_npu_sampling_mask.py",
+    "test/registered/sampling/test_sampling_mask.py",
+    "test/registered/unit/managers/test_scheduler_sampling_mask_validation.py",
+    "test/registered/unit/sampling/test_sampling_params.py",
+    "test/registered/unit/sampling/test_sampling_params_pool.py",
+    "test/registered/unit/sampling/test_torch_sampling_top_k_bound.py",
+    "test/registered/unit/spec/test_spec_sampling_mask.py"
+   ],
+   "analysis_current_design": "[Feat] Speculative decoding: Support top-p-only sampling masks in DFlash and DSpark。覆盖「只开 top-p 不开 top-k」的生成配置。",
+   "npu": "需实测：Ascend 上该组合是否也走同一 mask 路径。",
+   "validation": "本期未复测。",
+   "evidence": "本 JSON 的 events / commits / changed_files_current_head 为结构化证据；扫描脚本与说明见仓库内 RL-feature/_scan-2026-12-11/README.md，原始 patch 与 API 缓存只保留在本地工作区（未入库）。"
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 57079,
+   "kind": "issue",
+   "title": "[Bug] base64 logprob, sampling-mask and routed-experts fields are host-endian, garbled on big-endian hosts",
+   "url": "https://github.com/sgl-project/sglang/issues/57079",
+   "topic": "sampling",
+   "priority": "P2",
+   "classification": "本期新建",
+   "activity": "新建 bug 报告",
+   "created_at": "2026-12-10T19:10:37Z",
+   "period_end_state": "open",
+   "current_state": "open",
+   "current_state_fetched_separately": true,
+   "merged_at": null,
+   "closed_at": null,
+   "base_ref": null,
+   "head_sha": null,
+   "merged_by": null,
+   "additions": null,
+   "deletions": null,
+   "draft": null,
+   "labels": [],
+   "event_types": {
+    "cross-referenced": 2
+   },
+   "events": [
+    {
+     "date": "2026-12-10T19:10:45Z",
+     "type": "cross-referenced",
+     "url": null,
+     "body": null,
+     "sha": null,
+     "actor": "coderfornow"
+    },
+    {
+     "date": "2026-12-10T19:10:48Z",
+     "type": "cross-referenced",
+     "url": null,
+     "body": null,
+     "sha": null,
+     "actor": "coderfornow"
+    }
+   ],
+   "commits": [],
+   "changed_files_current_head": [],
+   "analysis_current_design": "[Bug] base64 编码的 logprob、sampling-mask、routed-experts 字段是 **host-endian**，在大端主机上会乱码。跨架构场景下的序列化问题，属「同一字段在不同主机上语义不同」的隐患。",
+   "npu": "需实测：Ascend 主机是小端，但若与其它架构混部（如跨节点聚合）需显式约定字节序。",
+   "validation": "用户报告；本期无修复。",
+   "evidence": "本 JSON 的 events / commits / changed_files_current_head 为结构化证据；扫描脚本与说明见仓库内 RL-feature/_scan-2026-12-11/README.md，原始 patch 与 API 缓存只保留在本地工作区（未入库）。"
+  }
+ ],
+ "non_substantive_followup": [
+  {
+   "number": 41955,
+   "title": "[Sampling] Default to top_k_first and expose filtering order",
+   "state": "open",
+   "note": "目标分支 sampling-top-k-first，不能当 main 独立落地"
+  },
+  {
+   "number": 41957,
+   "title": "[Perf] Fuse compact top_k_first probability construction",
+   "state": "open",
+   "note": "同属 top_k_first 分支线，本期仅背景"
+  },
+  {
+   "number": 43346,
+   "title": "[Sampler] Sort only the max(top_k) leading columns in the torch sampler",
+   "state": "merged",
+   "note": "本期无实质事件"
+  },
+  {
+   "number": 46481,
+   "title": "[Chore] ci: Update test est_time values",
+   "state": "merged",
+   "note": "唯一触及 test_sampling_mask.py 的 main 提交，仅时序"
+  }
+ ],
+ "limitations": [
+  "当前 diff 与正文只描述采集时 head，不是完整源码快照",
+  "force-push 可能移除旧提交；patch/commits 只反映当前 head 可达提交，timeline 保留可见事件",
+  "评论中的测试与性能数字均为作者报告，本次未运行 GPU/NPU 或模型测试",
+  "相关度由主代理判断，完整候选与排除记录见本 JSON 的 candidate_decisions",
+  "main 在本窗口内没有 sampling-mask 功能合入；唯一触及 mask 测试文件的 main 提交仅调整 CI est_time"
+ ],
+ "scan_coverage": {
+  "baseline_prs": 186,
+  "baseline_with_window_activity": 6,
+  "candidate_total": 45,
+  "candidate_prs": 41,
+  "candidate_issues": 4,
+  "featured_records": 6,
+  "discovered_items": 3889,
+  "discovered_prs": 3499,
+  "discovered_issues": 390,
+  "search_queries": 26,
+  "per_repository": {
+   "sgl-project/sglang": {
+    "baseline_prs": 186,
+    "baseline_with_window_activity": 6,
+    "candidate_total": 45,
+    "discovered_items": 3889,
+    "discovered_prs": 3499,
+    "discovered_issues": 390,
+    "search_queries": 26,
+    "commits_scanned_in_window": 1316,
+    "main_sha": "c54f69e493e8c9bc74597ab9b69e554cb658824f"
+   }
+  }
+ },
+ "query_indexes": [
+  {
+   "kind": "issues_search",
+   "repo": "sgl-project/sglang",
+   "query": "repo:sgl-project/sglang \"hidden states\" updated:>=2026-11-27",
+   "total": 251,
+   "returned": 251,
+   "cutoff_utc": "2026-11-27T01:49:24Z"
+  },
+  {
+   "kind": "issues_search",
+   "repo": "sgl-project/sglang",
+   "query": "repo:sgl-project/sglang \"hidden state\" updated:>=2026-11-27",
+   "total": 122,
+   "returned": 122,
+   "cutoff_utc": "2026-11-27T01:49:24Z"
+  },
+  {
+   "kind": "issues_search",
+   "repo": "sgl-project/sglang",
+   "query": "repo:sgl-project/sglang \"hidden-state\" updated:>=2026-11-27",
+   "total": 122,
+   "returned": 122,
+   "cutoff_utc": "2026-11-27T01:49:24Z"
+  },
+  {
+   "kind": "issues_search",
+   "repo": "sgl-project/sglang",
+   "query": "repo:sgl-project/sglang hidden_states updated:>=2026-11-27",
+   "total": 71,
+   "returned": 71,
+   "cutoff_utc": "2026-11-27T01:49:24Z"
+  },
+  {
+   "kind": "issues_search",
+   "repo": "sgl-project/sglang",
+   "query": "repo:sgl-project/sglang return_hidden_states updated:>=2026-11-27",
+   "total": 13,
+   "returned": 13,
+   "cutoff_utc": "2026-11-27T01:49:24Z"
+  },
+  {
+   "kind": "issues_search",
+   "repo": "sgl-project/sglang",
+   "query": "repo:sgl-project/sglang aux_hidden_states updated:>=2026-11-27",
+   "total": 7,
+   "returned": 7,
+   "cutoff_utc": "2026-11-27T01:49:24Z"
+  },
+  {
+   "kind": "issues_search",
+   "repo": "sgl-project/sglang",
+   "query": "repo:sgl-project/sglang extract_hidden_states updated:>=2026-11-27",
+   "total": 0,
+   "returned": 0,
+   "cutoff_utc": "2026-11-27T01:49:24Z"
+  },
+  {
+   "kind": "issues_search",
+   "repo": "sgl-project/sglang",
+   "query": "repo:sgl-project/sglang \"aux hidden\" updated:>=2026-11-27",
+   "total": 47,
+   "returned": 47,
+   "cutoff_utc": "2026-11-27T01:49:24Z"
+  },
+  {
+   "kind": "issues_search",
+   "repo": "sgl-project/sglang",
+   "query": "repo:sgl-project/sglang \"forward observer\" updated:>=2026-11-27",
+   "total": 2,
+   "returned": 2,
+   "cutoff_utc": "2026-11-27T01:49:24Z"
+  },
+  {
+   "kind": "issues_search",
+   "repo": "sgl-project/sglang",
+   "query": "repo:sgl-project/sglang \"sampling mask\" updated:>=2026-11-27",
+   "total": 121,
+   "returned": 121,
+   "cutoff_utc": "2026-11-27T01:49:24Z"
+  },
+  {
+   "kind": "issues_search",
+   "repo": "sgl-project/sglang",
+   "query": "repo:sgl-project/sglang sampling_mask updated:>=2026-11-27",
+   "total": 1,
+   "returned": 1,
+   "cutoff_utc": "2026-11-27T01:49:24Z"
+  },
+  {
+   "kind": "issues_search",
+   "repo": "sgl-project/sglang",
+   "query": "repo:sgl-project/sglang \"sample mask\" updated:>=2026-11-27",
+   "total": 98,
+   "returned": 98,
+   "cutoff_utc": "2026-11-27T01:49:24Z"
+  },
+  {
+   "kind": "issues_search",
+   "repo": "sgl-project/sglang",
+   "query": "repo:sgl-project/sglang sample_mask updated:>=2026-11-27",
+   "total": 0,
+   "returned": 0,
+   "cutoff_utc": "2026-11-27T01:49:24Z"
+  },
+  {
+   "kind": "issues_search",
+   "repo": "sgl-project/sglang",
+   "query": "repo:sgl-project/sglang return_sampling_mask updated:>=2026-11-27",
+   "total": 16,
+   "returned": 16,
+   "cutoff_utc": "2026-11-27T01:49:24Z"
+  },
+  {
+   "kind": "issues_search",
+   "repo": "sgl-project/sglang",
+   "query": "repo:sgl-project/sglang \"top-p mask\" updated:>=2026-11-27",
+   "total": 17,
+   "returned": 17,
+   "cutoff_utc": "2026-11-27T01:49:24Z"
+  },
+  {
+   "kind": "issues_search",
+   "repo": "sgl-project/sglang",
+   "query": "repo:sgl-project/sglang \"top-k mask\" updated:>=2026-11-27",
+   "total": 42,
+   "returned": 42,
+   "cutoff_utc": "2026-11-27T01:49:24Z"
+  },
+  {
+   "kind": "issues_search",
+   "repo": "sgl-project/sglang",
+   "query": "repo:sgl-project/sglang \"mask capture\" updated:>=2026-11-27",
+   "total": 51,
+   "returned": 51,
+   "cutoff_utc": "2026-11-27T01:49:24Z"
+  },
+  {
+   "kind": "issues_search",
+   "repo": "sgl-project/sglang",
+   "query": "repo:sgl-project/sglang label:\"RFC\" updated:>=2026-11-27",
+   "total": 1,
+   "returned": 1,
+   "cutoff_utc": "2026-11-27T01:49:24Z"
+  },
+  {
+   "kind": "issues_search",
+   "repo": "sgl-project/sglang",
+   "query": "repo:sgl-project/sglang is:pr created:2026-11-27..2026-12-01",
+   "total": 984,
+   "returned": 984,
+   "cutoff_utc": "2026-11-27T01:49:24Z"
+  },
+  {
+   "kind": "issues_search",
+   "repo": "sgl-project/sglang",
+   "query": "repo:sgl-project/sglang is:issue created:2026-11-27..2026-12-01",
+   "total": 101,
+   "returned": 101,
+   "cutoff_utc": "2026-11-27T01:49:24Z"
+  },
+  {
+   "kind": "issues_search",
+   "repo": "sgl-project/sglang",
+   "query": "repo:sgl-project/sglang is:pr created:2026-12-01..2026-12-05",
+   "total": 1292,
+   "returned": 1000,
+   "cutoff_utc": "2026-11-27T01:49:24Z"
+  },
+  {
+   "kind": "issues_search",
+   "repo": "sgl-project/sglang",
+   "query": "repo:sgl-project/sglang is:issue created:2026-12-01..2026-12-05",
+   "total": 121,
+   "returned": 121,
+   "cutoff_utc": "2026-11-27T01:49:24Z"
+  },
+  {
+   "kind": "issues_search",
+   "repo": "sgl-project/sglang",
+   "query": "repo:sgl-project/sglang is:pr created:2026-12-05..2026-12-08",
+   "total": 870,
+   "returned": 870,
+   "cutoff_utc": "2026-11-27T01:49:24Z"
+  },
+  {
+   "kind": "issues_search",
+   "repo": "sgl-project/sglang",
+   "query": "repo:sgl-project/sglang is:issue created:2026-12-05..2026-12-08",
+   "total": 99,
+   "returned": 99,
+   "cutoff_utc": "2026-11-27T01:49:24Z"
+  },
+  {
+   "kind": "issues_search",
+   "repo": "sgl-project/sglang",
+   "query": "repo:sgl-project/sglang is:pr created:2026-12-08..2026-12-12",
+   "total": 925,
+   "returned": 925,
+   "cutoff_utc": "2026-11-27T01:49:24Z"
+  },
+  {
+   "kind": "issues_search",
+   "repo": "sgl-project/sglang",
+   "query": "repo:sgl-project/sglang is:issue created:2026-12-08..2026-12-12",
+   "total": 105,
+   "returned": 105,
+   "cutoff_utc": "2026-11-27T01:49:24Z"
+  },
+  {
+   "kind": "local_git_commit_scan",
+   "repo": "sglang",
+   "window_start": "2026-11-27T01:49:24Z",
+   "head_sha": "c54f69e493e8c9bc74597ab9b69e554cb658824f",
+   "commits_in_window": 1316,
+   "keyword_matched_commits": [
+    "7cf4c3056b9d",
+    "0f853ba6428b",
+    "eb4c5fc3f73a",
+    "2118303b0a81",
+    "2a5c7a9c741a",
+    "d98460b2469d",
+    "b0933946ef8f",
+    "22a8bda2c80b",
+    "54c761448668",
+    "b375ad39a451",
+    "58ff1bebdbaa",
+    "e5423b79a9af",
+    "152a19ad9e75",
+    "7d8943def822",
+    "76b05861994e",
+    "1bb431161466",
+    "57d58964020f",
+    "8ccd7e56df87",
+    "356e47594239",
+    "3fc10a64a61f",
+    "16539bf4e558",
+    "db88d1532372",
+    "29e67c3294f8"
+   ]
+  }
+ ],
+ "tracked_baseline_audit": [
+  {
+   "repository": "sgl-project/sglang",
+   "number": 2820,
+   "title": "[draft] Adding hidden state support",
+   "baseline_topics": [
+    "hidden_states"
+   ],
+   "state": "closed",
+   "merged_at": null,
+   "updated_at": "2025-01-09T21:47:26Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 3364,
+   "title": "[Feat] return hidden states",
+   "baseline_topics": [
+    "hidden_states"
+   ],
+   "state": "closed",
+   "merged_at": "2025-02-10T23:54:37Z",
+   "updated_at": "2025-02-24T23:36:33Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 3688,
+   "title": "split ReplicatedLinear used in MLA prefill computing along hidden_states[0] to save duplicated computing on all devices",
+   "baseline_topics": [
+    "hidden_states"
+   ],
+   "state": "closed",
+   "merged_at": null,
+   "updated_at": "2025-05-30T08:30:30Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 3897,
+   "title": "Add return hidden state in the native API ",
+   "baseline_topics": [
+    "hidden_states"
+   ],
+   "state": "closed",
+   "merged_at": "2025-02-27T06:06:54Z",
+   "updated_at": "2025-03-01T16:38:39Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 3985,
+   "title": "Move return_hidden_states to the generate input",
+   "baseline_topics": [
+    "hidden_states"
+   ],
+   "state": "closed",
+   "merged_at": "2025-03-02T01:51:29Z",
+   "updated_at": "2025-03-02T17:27:27Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 4074,
+   "title": "Add examples for returning hidden states when using the server",
+   "baseline_topics": [
+    "hidden_states"
+   ],
+   "state": "closed",
+   "merged_at": "2025-03-05T03:31:51Z",
+   "updated_at": "2025-03-05T03:42:20Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 4269,
+   "title": "Fix the output of hidden states after HTTP requests",
+   "baseline_topics": [
+    "hidden_states"
+   ],
+   "state": "closed",
+   "merged_at": "2025-03-13T21:54:07Z",
+   "updated_at": "2025-03-13T22:57:58Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 6128,
+   "title": "Openai hidden states",
+   "baseline_topics": [
+    "hidden_states"
+   ],
+   "state": "closed",
+   "merged_at": null,
+   "updated_at": "2025-05-08T19:41:07Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 6137,
+   "title": "Implement `return_hidden_states` for the OpenAI API",
+   "baseline_topics": [
+    "hidden_states"
+   ],
+   "state": "closed",
+   "merged_at": "2025-05-19T05:30:26Z",
+   "updated_at": "2025-05-19T05:30:26Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 6426,
+   "title": "Fix ci test_openai_server oom caused by return_hidden_states feature",
+   "baseline_topics": [
+    "hidden_states"
+   ],
+   "state": "closed",
+   "merged_at": null,
+   "updated_at": "2025-05-20T03:08:42Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 6440,
+   "title": "Revert \"Implement `return_hidden_states` for the OpenAI API (#6137)\"",
+   "baseline_topics": [
+    "hidden_states"
+   ],
+   "state": "closed",
+   "merged_at": "2025-05-20T01:21:30Z",
+   "updated_at": "2025-05-20T21:03:18Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 6551,
+   "title": "[FIX] fix wrong indexing for hidden states when prefix-cache take effect ",
+   "baseline_topics": [
+    "hidden_states"
+   ],
+   "state": "closed",
+   "merged_at": null,
+   "updated_at": "2025-09-03T11:54:29Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 6605,
+   "title": "Add return_hidden_states for async generate",
+   "baseline_topics": [
+    "hidden_states"
+   ],
+   "state": "closed",
+   "merged_at": null,
+   "updated_at": "2026-06-10T03:42:59Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 6716,
+   "title": "Open AI API hidden states",
+   "baseline_topics": [
+    "hidden_states"
+   ],
+   "state": "closed",
+   "merged_at": "2025-06-10T21:37:29Z",
+   "updated_at": "2025-09-14T08:28:51Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 7242,
+   "title": "[PD] Transfer hidden states for mtp when disaggregation",
+   "baseline_topics": [
+    "hidden_states"
+   ],
+   "state": "closed",
+   "merged_at": "2025-06-19T18:22:48Z",
+   "updated_at": "2025-06-19T18:22:48Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 7329,
+   "title": "[OAI Server Refactor] [ChatCompletions & Completions] Support Return Hidden State",
+   "baseline_topics": [
+    "hidden_states"
+   ],
+   "state": "closed",
+   "merged_at": "2025-06-21T02:18:53Z",
+   "updated_at": "2025-06-21T02:18:53Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 7507,
+   "title": "feat: add return hidden_states at async generation",
+   "baseline_topics": [
+    "hidden_states"
+   ],
+   "state": "closed",
+   "merged_at": "2025-06-25T09:10:10Z",
+   "updated_at": "2025-06-25T09:10:10Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 7516,
+   "title": "[PD][Spec] Fix hidden state transfer for spec decode",
+   "baseline_topics": [
+    "hidden_states"
+   ],
+   "state": "closed",
+   "merged_at": "2025-06-25T07:42:07Z",
+   "updated_at": "2025-06-25T08:27:38Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 7705,
+   "title": "saving hidden_states.clone()",
+   "baseline_topics": [
+    "hidden_states"
+   ],
+   "state": "closed",
+   "merged_at": "2025-07-05T03:07:42Z",
+   "updated_at": "2025-07-05T03:07:44Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 8214,
+   "title": "feature: return hidden states for customized number of layers to support EAGLE3 offline training",
+   "baseline_topics": [
+    "hidden_states"
+   ],
+   "state": "closed",
+   "merged_at": null,
+   "updated_at": "2025-07-21T07:33:41Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 8511,
+   "title": "Bug: apply final_hidden_states*=self.routed_scaling_factor at MoE lay…",
+   "baseline_topics": [
+    "hidden_states"
+   ],
+   "state": "closed",
+   "merged_at": "2025-08-01T07:07:41Z",
+   "updated_at": "2025-08-01T07:07:41Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 8875,
+   "title": "[bugfix] Fix storage of hidden states with \"layernorm before all gather\"",
+   "baseline_topics": [
+    "hidden_states"
+   ],
+   "state": "closed",
+   "merged_at": null,
+   "updated_at": "2025-08-06T20:29:11Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 9005,
+   "title": "Fuse two kernels of hidden states padding into quantization kernel",
+   "baseline_topics": [
+    "hidden_states"
+   ],
+   "state": "closed",
+   "merged_at": "2025-08-12T08:20:13Z",
+   "updated_at": "2025-08-12T08:20:14Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 9976,
+   "title": "[BugFix] Fix incorrect hidden_states_tensor in pd disaggregation + eagle",
+   "baseline_topics": [
+    "hidden_states"
+   ],
+   "state": "closed",
+   "merged_at": "2025-09-17T17:37:14Z",
+   "updated_at": "2025-09-17T17:37:15Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 10228,
+   "title": "Add self.capture_aux_hidden_states For GLM-4.5V",
+   "baseline_topics": [
+    "hidden_states"
+   ],
+   "state": "closed",
+   "merged_at": "2025-09-14T06:31:55Z",
+   "updated_at": "2025-09-14T06:31:56Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 10546,
+   "title": "Remove duplicate capture_aux_hidden_states assignment",
+   "baseline_topics": [
+    "hidden_states"
+   ],
+   "state": "closed",
+   "merged_at": null,
+   "updated_at": "2025-11-29T08:08:45Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 10547,
+   "title": "Bug: hidden_states shape mismatch in pd disaggregation when eagle3 is enabled",
+   "baseline_topics": [
+    "hidden_states"
+   ],
+   "state": "closed",
+   "merged_at": null,
+   "updated_at": "2025-09-17T11:17:53Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 10801,
+   "title": "[PD] Improve eagle acceptance rate by transferring draft model hidden states",
+   "baseline_topics": [
+    "hidden_states"
+   ],
+   "state": "closed",
+   "merged_at": "2025-10-20T03:52:18Z",
+   "updated_at": "2025-10-20T03:52:19Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 12183,
+   "title": "Option to enable auxiliary hidden capture mode.",
+   "baseline_topics": [
+    "hidden_states"
+   ],
+   "state": "closed",
+   "merged_at": null,
+   "updated_at": "2026-08-11T08:08:33Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 12798,
+   "title": "Support capturing aux_hidden_states for minimax m2.",
+   "baseline_topics": [
+    "hidden_states"
+   ],
+   "state": "closed",
+   "merged_at": "2025-11-08T09:54:22Z",
+   "updated_at": "2025-11-14T18:20:02Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 13590,
+   "title": "[Bugfix] Fix hidden state size in EAGLE PD disaggregation buffers",
+   "baseline_topics": [
+    "hidden_states"
+   ],
+   "state": "closed",
+   "merged_at": "2025-11-21T07:32:41Z",
+   "updated_at": "2026-04-20T09:06:22Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 13868,
+   "title": "[Feature] Add aux and last hidden state dumping for EAGLE",
+   "baseline_topics": [
+    "hidden_states"
+   ],
+   "state": "closed",
+   "merged_at": null,
+   "updated_at": "2026-06-11T02:51:06Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 14563,
+   "title": "[Spec] Fix hidden_states size mismatch in STANDALONE speculative decoding",
+   "baseline_topics": [
+    "hidden_states"
+   ],
+   "state": "closed",
+   "merged_at": null,
+   "updated_at": "2026-01-09T09:24:01Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 15485,
+   "title": "Clean `hidden_states_before_norm`",
+   "baseline_topics": [
+    "hidden_states"
+   ],
+   "state": "closed",
+   "merged_at": "2025-12-20T01:38:46Z",
+   "updated_at": "2025-12-20T01:38:48Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 15614,
+   "title": "fix: main block return hidden states before norm for MiMo v2 flash",
+   "baseline_topics": [
+    "hidden_states"
+   ],
+   "state": "open",
+   "merged_at": null,
+   "updated_at": "2025-12-25T16:34:18Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 16480,
+   "title": "Bugfix: EagleDraftWorker has not attribute \"eagle_use_aux_hidden_state\"",
+   "baseline_topics": [
+    "hidden_states"
+   ],
+   "state": "closed",
+   "merged_at": "2026-01-12T12:14:36Z",
+   "updated_at": "2026-01-12T12:14:51Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 16776,
+   "title": "[Fix] Speedup when return_hidden_states=True",
+   "baseline_topics": [
+    "hidden_states"
+   ],
+   "state": "closed",
+   "merged_at": null,
+   "updated_at": "2026-01-17T12:03:23Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 18500,
+   "title": "[Flashinfer Autotune] Fix FlashInfer FP4 MoE autotuning crash by removing incorrect flatten on hidden_states_scale",
+   "baseline_topics": [
+    "hidden_states"
+   ],
+   "state": "closed",
+   "merged_at": "2026-02-12T05:31:27Z",
+   "updated_at": "2026-08-25T16:16:15Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 18542,
+   "title": "fix: fixed aux hidden state index out of range when using eagle3 with nsa cp",
+   "baseline_topics": [
+    "hidden_states"
+   ],
+   "state": "closed",
+   "merged_at": null,
+   "updated_at": "2026-06-12T03:03:42Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 19643,
+   "title": "[BUG] Support tuple hidden_states from fused MXFP4/FP8 quantization",
+   "baseline_topics": [
+    "hidden_states"
+   ],
+   "state": "closed",
+   "merged_at": "2026-03-03T04:39:06Z",
+   "updated_at": "2026-03-03T21:59:57Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 20834,
+   "title": "[Bugfix] Fix PP proxy tensor corruption with TP+MoE+A2A (skip allgather on scattered hidden states)",
+   "baseline_topics": [
+    "hidden_states"
+   ],
+   "state": "closed",
+   "merged_at": null,
+   "updated_at": "2026-08-25T01:31:56Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 21424,
+   "title": "[Bugfix] Fix self.hidden_states → buffers.hidden_states in multi-layer eagle CUDA graph runner",
+   "baseline_topics": [
+    "hidden_states"
+   ],
+   "state": "closed",
+   "merged_at": null,
+   "updated_at": "2026-04-06T21:16:13Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 21434,
+   "title": "[spec decoding] avoid capturing hidden_states when not needed",
+   "baseline_topics": [
+    "hidden_states"
+   ],
+   "state": "closed",
+   "merged_at": null,
+   "updated_at": "2026-09-14T05:47:33Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 22427,
+   "title": "[Score API] Add return_pooled_hidden_states to Scoring API for SequenceClassification / RewardModel",
+   "baseline_topics": [
+    "hidden_states"
+   ],
+   "state": "closed",
+   "merged_at": "2026-04-15T21:58:56Z",
+   "updated_at": "2026-04-15T21:58:57Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 22836,
+   "title": "[Speculative] Fix Eagle3/DFLASH aux hidden state capture during CUDA graph init",
+   "baseline_topics": [
+    "hidden_states"
+   ],
+   "state": "closed",
+   "merged_at": "2026-04-15T21:04:55Z",
+   "updated_at": "2026-04-15T21:04:57Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 23190,
+   "title": "[NPU] add split_qkv_tp_rmsnorm_rope ops for minimax2 & fix eagle3 hidden states capture in dp attn mode",
+   "baseline_topics": [
+    "hidden_states"
+   ],
+   "state": "closed",
+   "merged_at": "2026-04-30T00:51:23Z",
+   "updated_at": "2026-04-30T00:51:23Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 24780,
+   "title": "[Spec] Introduce `EagleDraftExtendInput`; eliminate hidden_states phase-shift",
+   "baseline_topics": [
+    "hidden_states"
+   ],
+   "state": "closed",
+   "merged_at": null,
+   "updated_at": "2026-06-14T00:20:16Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 24926,
+   "title": "spec: centralize EagleDraft{,Extend}Input.hidden_states shape",
+   "baseline_topics": [
+    "hidden_states"
+   ],
+   "state": "closed",
+   "merged_at": "2026-05-11T05:49:20Z",
+   "updated_at": "2026-05-11T05:49:23Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 24939,
+   "title": "spec: Optional spec_info.hidden_states; STANDALONE skips capture",
+   "baseline_topics": [
+    "hidden_states"
+   ],
+   "state": "closed",
+   "merged_at": "2026-05-12T11:05:42Z",
+   "updated_at": "2026-05-12T11:50:41Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 25037,
+   "title": "spec: STANDALONE skips hidden_states end-to-end (Optional schema + None-safe consumers)",
+   "baseline_topics": [
+    "hidden_states"
+   ],
+   "state": "closed",
+   "merged_at": "2026-05-12T19:27:22Z",
+   "updated_at": "2026-05-12T19:27:24Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 25155,
+   "title": "[perf] avoid hidden states d2h when return_hidden_states=false",
+   "baseline_topics": [
+    "hidden_states"
+   ],
+   "state": "closed",
+   "merged_at": "2026-05-14T06:47:18Z",
+   "updated_at": "2026-05-14T06:47:20Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 25343,
+   "title": "[RFC] Pluggable hidden-states transport for spec-training callback (colocate)",
+   "baseline_topics": [
+    "hidden_states"
+   ],
+   "state": "closed",
+   "merged_at": null,
+   "updated_at": "2026-09-04T01:17:20Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 25651,
+   "title": "[AMD] Guard Qwen3.5 layers against empty hidden states",
+   "baseline_topics": [
+    "hidden_states"
+   ],
+   "state": "closed",
+   "merged_at": null,
+   "updated_at": "2026-09-05T01:18:54Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 26150,
+   "title": "[Fix] NGRAM spec decode: use `is not None` for hidden_states tensor check",
+   "baseline_topics": [
+    "hidden_states"
+   ],
+   "state": "closed",
+   "merged_at": null,
+   "updated_at": "2026-06-17T07:08:29Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 26217,
+   "title": "[Fix] Generalize spec-V1 hidden_states slicing to all V1 algorithms (stacked on #26150)",
+   "baseline_topics": [
+    "hidden_states"
+   ],
+   "state": "closed",
+   "merged_at": null,
+   "updated_at": "2026-09-06T01:23:39Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 26315,
+   "title": "[Fix] Generalize spec-V2 hidden_states slicing (stacked on #26217)",
+   "baseline_topics": [
+    "hidden_states"
+   ],
+   "state": "closed",
+   "merged_at": null,
+   "updated_at": "2026-09-12T01:18:11Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 26652,
+   "title": "Add EAGLE3 + return_hidden_states regression test",
+   "baseline_topics": [
+    "hidden_states"
+   ],
+   "state": "closed",
+   "merged_at": null,
+   "updated_at": "2026-09-08T01:21:18Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 26779,
+   "title": "[core] Compute dimensions/return_pooled_hidden_states in ForwardBatch.init_new",
+   "baseline_topics": [
+    "hidden_states"
+   ],
+   "state": "closed",
+   "merged_at": "2026-05-31T00:38:01Z",
+   "updated_at": "2026-05-31T01:21:11Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 27408,
+   "title": "Return top-p/top-k sampling mask/nucleas",
+   "baseline_topics": [
+    "sampling_mask"
+   ],
+   "state": "closed",
+   "merged_at": "2026-07-13T22:58:52Z",
+   "updated_at": "2026-07-13T22:58:52Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 27540,
+   "title": "[gemma4] Compute RMSNorm in fp32 to fix deep-layer hidden-state divergence vs HF",
+   "baseline_topics": [
+    "hidden_states"
+   ],
+   "state": "closed",
+   "merged_at": null,
+   "updated_at": "2026-06-12T18:58:13Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 28032,
+   "title": "[Spec] Centralize dummy verify-input capture; add `carries_draft_hidden_states`",
+   "baseline_topics": [
+    "hidden_states"
+   ],
+   "state": "closed",
+   "merged_at": "2026-06-12T21:23:29Z",
+   "updated_at": "2026-06-12T21:23:31Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 28261,
+   "title": "[Bugfix]Fix Qwen3-VL DFlash aux hidden state capture setup",
+   "baseline_topics": [
+    "hidden_states"
+   ],
+   "state": "closed",
+   "merged_at": null,
+   "updated_at": "2026-09-16T01:22:33Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 28496,
+   "title": "[Spec] Fix return_hidden_states under spec V2 (issue #26163)",
+   "baseline_topics": [
+    "hidden_states"
+   ],
+   "state": "closed",
+   "merged_at": "2026-06-17T23:21:37Z",
+   "updated_at": "2026-06-17T23:21:39Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 28498,
+   "title": "[Spec] Add NGRAM hidden_states regression test (stacked on #28496)",
+   "baseline_topics": [
+    "hidden_states"
+   ],
+   "state": "closed",
+   "merged_at": null,
+   "updated_at": "2026-09-14T05:47:27Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 28526,
+   "title": "[NPU] Quantize bfloat16 hidden_states before npu_grouped_matmul in W4…",
+   "baseline_topics": [
+    "hidden_states"
+   ],
+   "state": "closed",
+   "merged_at": null,
+   "updated_at": "2026-08-26T01:57:05Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 28577,
+   "title": "[Test] Fold EAGLE `return_hidden_states` regression into spec triton suite",
+   "baseline_topics": [
+    "hidden_states"
+   ],
+   "state": "closed",
+   "merged_at": "2026-06-17T23:42:03Z",
+   "updated_at": "2026-06-17T23:42:05Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 28956,
+   "title": "Pack aux hidden states into a preallocated buffer",
+   "baseline_topics": [
+    "hidden_states"
+   ],
+   "state": "closed",
+   "merged_at": "2026-07-28T11:37:18Z",
+   "updated_at": "2026-07-28T11:37:18Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 29015,
+   "title": "Fix EAGLE hidden-state sizing and text prefill CUDA graphs",
+   "baseline_topics": [
+    "hidden_states"
+   ],
+   "state": "closed",
+   "merged_at": null,
+   "updated_at": "2026-06-24T21:42:09Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 29018,
+   "title": "Fix Eagle draft hidden state shape handling",
+   "baseline_topics": [
+    "hidden_states"
+   ],
+   "state": "closed",
+   "merged_at": null,
+   "updated_at": "2026-06-24T21:42:07Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 30177,
+   "title": "[Feature] Support return_hidden_states=\"last\"",
+   "baseline_topics": [
+    "hidden_states"
+   ],
+   "state": "closed",
+   "merged_at": "2026-08-02T07:09:33Z",
+   "updated_at": "2026-08-02T07:09:33Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 31157,
+   "title": "Extract spec aux-hidden-state resolution into a module",
+   "baseline_topics": [
+    "hidden_states"
+   ],
+   "state": "closed",
+   "merged_at": "2026-07-14T07:59:35Z",
+   "updated_at": "2026-07-14T08:00:50Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 31870,
+   "title": "[lora] Fix WAR race: never write MoE runner output into hidden_states in place",
+   "baseline_topics": [
+    "hidden_states"
+   ],
+   "state": "closed",
+   "merged_at": "2026-07-24T07:58:55Z",
+   "updated_at": "2026-07-24T07:58:55Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 32057,
+   "title": "[Fix] Preserve caller-owned hidden_states in DeepGemm standard pre-permute",
+   "baseline_topics": [
+    "hidden_states"
+   ],
+   "state": "closed",
+   "merged_at": null,
+   "updated_at": "2026-10-28T01:09:47Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 32103,
+   "title": "fix(hidden_states): keep prefill offset aligned for non-requesting reqs to stop cross-request leak",
+   "baseline_topics": [
+    "hidden_states"
+   ],
+   "state": "closed",
+   "merged_at": null,
+   "updated_at": "2026-09-23T01:22:25Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 32108,
+   "title": "Cherry-pick sampling mask support to sglang-miles",
+   "baseline_topics": [
+    "sampling_mask"
+   ],
+   "state": "closed",
+   "merged_at": "2026-07-22T21:10:56Z",
+   "updated_at": "2026-07-22T21:10:57Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 32334,
+   "title": "[Speculative Decoding] Fix GPT-OSS EAGLE3 hidden states",
+   "baseline_topics": [
+    "hidden_states"
+   ],
+   "state": "closed",
+   "merged_at": "2026-07-31T18:58:49Z",
+   "updated_at": "2026-07-31T18:58:50Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 32410,
+   "title": "Fix flaky test_sampling_mask: mask length can legitimately be top_k + 1",
+   "baseline_topics": [
+    "sampling_mask"
+   ],
+   "state": "closed",
+   "merged_at": "2026-07-25T23:05:58Z",
+   "updated_at": "2026-07-25T23:06:51Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 32422,
+   "title": "[DSpark PD 1/3] Add hidden-state transfer primitives and draft injection",
+   "baseline_topics": [
+    "hidden_states"
+   ],
+   "state": "closed",
+   "merged_at": null,
+   "updated_at": "2026-08-06T21:31:28Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 32423,
+   "title": "[DSpark PD 2/3] Integrate hidden-state bootstrap into PD scheduling",
+   "baseline_topics": [
+    "hidden_states"
+   ],
+   "state": "closed",
+   "merged_at": null,
+   "updated_at": "2026-10-09T01:33:56Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 32424,
+   "title": "[DSpark PD 3/3] Implement streaming hidden-state transfer for Mooncake",
+   "baseline_topics": [
+    "hidden_states"
+   ],
+   "state": "closed",
+   "merged_at": null,
+   "updated_at": "2026-10-09T01:34:27Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 32680,
+   "title": "[Fix] Capture Eagle3/DFlash aux hidden states inside the two-batch-overlap region",
+   "baseline_topics": [
+    "hidden_states"
+   ],
+   "state": "closed",
+   "merged_at": null,
+   "updated_at": "2026-07-29T20:02:41Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 33444,
+   "title": "[Spec] Fuse aux hidden state capture and support DFLASH with breakable/full prefill CUDA graphs",
+   "baseline_topics": [
+    "hidden_states"
+   ],
+   "state": "closed",
+   "merged_at": null,
+   "updated_at": "2026-11-05T01:10:10Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 33513,
+   "title": "[bugfix] all reduce hidden_states from mlp in last decoder layer for Qwen3NextModel",
+   "baseline_topics": [
+    "hidden_states"
+   ],
+   "state": "closed",
+   "merged_at": null,
+   "updated_at": "2026-11-04T01:08:29Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 33593,
+   "title": "[RL] Expose top-p-only sampling masks",
+   "baseline_topics": [
+    "sampling_mask"
+   ],
+   "state": "closed",
+   "merged_at": "2026-08-14T23:40:28Z",
+   "updated_at": "2026-08-14T23:46:36Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 34037,
+   "title": "[Sampling] Add explicit bounded sampling-mask mode",
+   "baseline_topics": [
+    "sampling_mask"
+   ],
+   "state": "closed",
+   "merged_at": null,
+   "updated_at": "2026-08-20T23:30:43Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 34201,
+   "title": "[RL, Spec] Introduce top-p mask capture for spec and add DFlash/DSpark impl",
+   "baseline_topics": [
+    "sampling_mask"
+   ],
+   "state": "closed",
+   "merged_at": "2026-09-30T20:32:27Z",
+   "updated_at": "2026-09-30T20:32:27Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 34771,
+   "title": "[Spec] Wire DFLASH aux-hidden capture into the Qwen3.5 text-only wrapper",
+   "baseline_topics": [
+    "hidden_states"
+   ],
+   "state": "closed",
+   "merged_at": "2026-08-15T00:10:10Z",
+   "updated_at": "2026-08-15T00:10:10Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 35205,
+   "title": "[Sampling] Restore finite top-k requirement for sampling masks",
+   "baseline_topics": [
+    "sampling_mask"
+   ],
+   "state": "closed",
+   "merged_at": "2026-08-20T23:55:26Z",
+   "updated_at": "2026-08-20T23:59:53Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 35697,
+   "title": "[Bug] Seeded sampling changes token when a batchmate enables top-k/top-p",
+   "baseline_topics": [
+    "hidden"
+   ],
+   "state": "open",
+   "merged_at": null,
+   "updated_at": "2026-08-20T11:41:47Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 35966,
+   "title": "[Sampling] Capture masks from sampler support",
+   "baseline_topics": [
+    "sampling_mask"
+   ],
+   "state": "closed",
+   "merged_at": null,
+   "updated_at": "2026-08-27T05:56:11Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 36518,
+   "title": "[Sampling] Defer sampling-mask materialization off the decode hot path",
+   "baseline_topics": [
+    "sampling_mask"
+   ],
+   "state": "closed",
+   "merged_at": null,
+   "updated_at": "2026-08-26T16:21:02Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 36540,
+   "title": "Avoid sampling-mask synchronization in decode",
+   "baseline_topics": [
+    "sampling_mask"
+   ],
+   "state": "closed",
+   "merged_at": null,
+   "updated_at": "2026-09-16T15:14:08Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 36629,
+   "title": "[Sampling] Support sampling masks with overlap scheduling",
+   "baseline_topics": [
+    "sampling_mask"
+   ],
+   "state": "closed",
+   "merged_at": null,
+   "updated_at": "2026-08-27T05:54:39Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 36630,
+   "title": "[Sampling] Capture masks from sampler support",
+   "baseline_topics": [
+    "sampling_mask"
+   ],
+   "state": "closed",
+   "merged_at": "2026-09-03T00:13:29Z",
+   "updated_at": "2026-09-15T20:57:14Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 36631,
+   "title": "[Sampling] Support sampling masks with overlap scheduling",
+   "baseline_topics": [
+    "sampling_mask"
+   ],
+   "state": "closed",
+   "merged_at": "2026-09-10T21:52:44Z",
+   "updated_at": "2026-09-15T20:57:18Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 36708,
+   "title": "[DFLASH] Support GLM-5.3-Flash hidden-state capture",
+   "baseline_topics": [
+    "hidden_states"
+   ],
+   "state": "closed",
+   "merged_at": "2026-08-27T18:23:30Z",
+   "updated_at": "2026-08-27T18:23:30Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 36755,
+   "title": "Fix DFLASH aux hidden-state capture on mHC models",
+   "baseline_topics": [
+    "hidden_states"
+   ],
+   "state": "closed",
+   "merged_at": "2026-08-28T00:24:34Z",
+   "updated_at": "2026-08-28T00:24:34Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 36829,
+   "title": "GLM-5.3-Flash (glm5_next, mHC) EAGLE3/MTP: fused_eh_norm width mismatch with mHC-flattened aux hidden; acceptance ~1.0 after workarounds",
+   "baseline_topics": [
+    "hidden"
+   ],
+   "state": "closed",
+   "merged_at": null,
+   "updated_at": "2026-08-28T08:43:34Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 37531,
+   "title": "[Spec][Fix] Fall back to eager DFlash sampler above graph batch limit",
+   "baseline_topics": [
+    "sampling_mask"
+   ],
+   "state": "closed",
+   "merged_at": null,
+   "updated_at": "2026-11-07T01:10:41Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 37873,
+   "title": "[Test] Allow top-k cutoff ties in `test_sampling_mask_matches_topk_logprobs`",
+   "baseline_topics": [
+    "sampling_mask"
+   ],
+   "state": "closed",
+   "merged_at": "2026-09-03T21:13:27Z",
+   "updated_at": "2026-09-03T21:13:29Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 37989,
+   "title": "[Docs] Document --retraction-policy, --return-hidden-states-mode, --language-model-only",
+   "baseline_topics": [
+    "hidden_states"
+   ],
+   "state": "closed",
+   "merged_at": "2026-09-04T21:26:28Z",
+   "updated_at": "2026-09-07T08:27:28Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 38279,
+   "title": "[Sampling] Allow sampling-mask replay with DisallowedTokensLogitsProcessor",
+   "baseline_topics": [
+    "sampling_mask"
+   ],
+   "state": "closed",
+   "merged_at": "2026-09-07T06:56:17Z",
+   "updated_at": "2026-09-15T20:57:06Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 38565,
+   "title": "[Fix] sampling: deterministic top-p / top-k renorm when tp_size > 1 (TP rank divergence in DFlash/DSpark)",
+   "baseline_topics": [
+    "sampling_mask"
+   ],
+   "state": "closed",
+   "merged_at": "2026-10-31T00:07:32Z",
+   "updated_at": "2026-10-31T00:07:32Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 38589,
+   "title": "Qwen4Exp (Qwen3.8-Flash-Next) cannot emit DFlash aux hidden states: DFlash/DSpark drafters cannot be served",
+   "baseline_topics": [
+    "hidden"
+   ],
+   "state": "closed",
+   "merged_at": null,
+   "updated_at": "2026-09-09T01:06:42Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 38642,
+   "title": "[DFLASH] Support Qwen4-Exp hidden-state capture",
+   "baseline_topics": [
+    "hidden_states"
+   ],
+   "state": "closed",
+   "merged_at": null,
+   "updated_at": "2026-11-03T01:11:03Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 39161,
+   "title": "[Bugfix] Preserve complete Gemma speculative hidden-state captures",
+   "baseline_topics": [
+    "hidden_states"
+   ],
+   "state": "closed",
+   "merged_at": null,
+   "updated_at": "2026-09-12T06:24:33Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 39286,
+   "title": "[Bugfix] Fix Gemma auxiliary hidden-state captures",
+   "baseline_topics": [
+    "hidden_states"
+   ],
+   "state": "open",
+   "merged_at": null,
+   "updated_at": "2026-09-13T08:31:40Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 39290,
+   "title": "[DeepSeek-V4] Forward auxiliary hidden states across PP stages",
+   "baseline_topics": [
+    "hidden_states"
+   ],
+   "state": "closed",
+   "merged_at": null,
+   "updated_at": "2026-10-13T01:38:29Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 39443,
+   "title": "[sglang-miles] Backport sampling, session, and PD fixes",
+   "baseline_topics": [
+    "sampling_mask"
+   ],
+   "state": "closed",
+   "merged_at": null,
+   "updated_at": "2026-09-17T16:33:34Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 39644,
+   "title": "[Spec][PP] Reject EAGLE3/DFLASH aux hidden-state capture under pipeline parallelism",
+   "baseline_topics": [
+    "hidden_states"
+   ],
+   "state": "closed",
+   "merged_at": null,
+   "updated_at": "2026-09-29T04:02:22Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 39776,
+   "title": "[NPU][Bugfix][MiMo-V2.5-Pro] Capture post-final-norm hidden state for the final DFlash aux layer",
+   "baseline_topics": [
+    "hidden_states"
+   ],
+   "state": "closed",
+   "merged_at": null,
+   "updated_at": "2026-09-18T06:30:24Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 39934,
+   "title": "[Test] [NPU] parameter: Add sampling mask max tokens e2e test",
+   "baseline_topics": [
+    "sampling_mask"
+   ],
+   "state": "open",
+   "merged_at": null,
+   "updated_at": "2026-10-27T08:31:19Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 40332,
+   "title": "fix: transfer native hidden states from prefill to decode",
+   "baseline_topics": [
+    "hidden_states"
+   ],
+   "state": "closed",
+   "merged_at": null,
+   "updated_at": "2026-09-19T17:07:09Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 40801,
+   "title": "[Fix] Capture complete Nemotron auxiliary hidden states",
+   "baseline_topics": [
+    "hidden_states"
+   ],
+   "state": "closed",
+   "merged_at": "2026-09-23T21:39:50Z",
+   "updated_at": "2026-09-23T21:41:06Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 40888,
+   "title": "fix(mimo-vl): keep multimodal features when capturing aux hidden states, and correct vision preprocessing",
+   "baseline_topics": [
+    "hidden_states"
+   ],
+   "state": "closed",
+   "merged_at": "2026-10-06T14:15:15Z",
+   "updated_at": "2026-10-06T14:15:15Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 40932,
+   "title": "[Sampling] Add selected/support sampling logprob modes",
+   "baseline_topics": [
+    "sampling_mask"
+   ],
+   "state": "closed",
+   "merged_at": "2026-09-24T04:38:20Z",
+   "updated_at": "2026-09-24T06:12:11Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 40953,
+   "title": "[PD] Transfer EAGLE draft probabilities for rejection sampling",
+   "baseline_topics": [
+    "sampling_mask"
+   ],
+   "state": "closed",
+   "merged_at": null,
+   "updated_at": "2026-10-22T01:23:46Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 40986,
+   "title": "[Sampling] Stream sampling masks as per-request arrays",
+   "baseline_topics": [
+    "sampling_mask"
+   ],
+   "state": "closed",
+   "merged_at": "2026-09-25T19:20:26Z",
+   "updated_at": "2026-09-25T19:23:19Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 41047,
+   "title": "[cherrypick from #40932] [Sampling] Add selected/support sampling logprob modes",
+   "baseline_topics": [
+    "sampling_mask"
+   ],
+   "state": "closed",
+   "merged_at": "2026-09-24T05:43:51Z",
+   "updated_at": "2026-09-24T06:12:19Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 41080,
+   "title": "[Fix] Complete the deferred FFN all-reduce before deepstack addition and aux hidden-state capture",
+   "baseline_topics": [
+    "hidden_states"
+   ],
+   "state": "closed",
+   "merged_at": "2026-09-24T19:14:39Z",
+   "updated_at": "2026-09-24T19:15:58Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 41205,
+   "title": "[Sampling] Write /generate sampling masks from numpy rows",
+   "baseline_topics": [
+    "sampling_mask"
+   ],
+   "state": "closed",
+   "merged_at": null,
+   "updated_at": "2026-10-24T01:24:49Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 41235,
+   "title": "[PD] Keep the sampling mask of a replayed rebootstrap token",
+   "baseline_topics": [
+    "sampling_mask"
+   ],
+   "state": "closed",
+   "merged_at": "2026-09-28T19:02:28Z",
+   "updated_at": "2026-09-28T19:03:06Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 41270,
+   "title": "[cherrypick from #40986] [Sampling] Stream sampling masks as per-request arrays",
+   "baseline_topics": [
+    "sampling_mask"
+   ],
+   "state": "closed",
+   "merged_at": "2026-09-26T13:40:36Z",
+   "updated_at": "2026-09-27T00:08:03Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 41271,
+   "title": "[cherrypick from #41235] [PD] Keep the sampling mask of a replayed rebootstrap token",
+   "baseline_topics": [
+    "sampling_mask"
+   ],
+   "state": "closed",
+   "merged_at": "2026-09-26T13:48:31Z",
+   "updated_at": "2026-09-26T13:48:31Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 41448,
+   "title": "[AMD][DeepSeek-V4.1] Fix server crash on prompt-logprob and hidden-state requests under decoder SWA bounded replay",
+   "baseline_topics": [
+    "hidden_states"
+   ],
+   "state": "closed",
+   "merged_at": null,
+   "updated_at": "2026-10-17T08:33:53Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 41916,
+   "title": "[Fix] sampling: Make top-k/top-p filtering consistent across sampling paths",
+   "baseline_topics": [
+    "sampling_mask"
+   ],
+   "state": "closed",
+   "merged_at": "2026-11-03T20:06:33Z",
+   "updated_at": "2026-11-03T20:06:34Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 41954,
+   "title": "[Sampling] Align regular decoding with `top_k_first`",
+   "baseline_topics": [
+    "sampling_mask"
+   ],
+   "state": "closed",
+   "merged_at": null,
+   "updated_at": "2026-09-30T23:28:56Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 41955,
+   "title": "[Sampling] Default to `top_k_first` and expose filtering order",
+   "baseline_topics": [
+    "sampling_mask"
+   ],
+   "state": "closed",
+   "merged_at": null,
+   "updated_at": "2026-11-15T06:48:17Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 41957,
+   "title": "[Perf] Fuse compact `top_k_first` probability construction",
+   "baseline_topics": [
+    "sampling_mask"
+   ],
+   "state": "closed",
+   "merged_at": null,
+   "updated_at": "2026-11-15T06:48:20Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 42078,
+   "title": "[DeepSeek-V4.1] Allow bounded replay with breakable prefill",
+   "baseline_topics": [
+    "hidden"
+   ],
+   "state": "closed",
+   "merged_at": null,
+   "updated_at": "2026-10-30T01:51:06Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 42248,
+   "title": "[Perf] srt: Native tensor output and prefill scoring optimizations (#42248)",
+   "baseline_topics": [
+    "hidden"
+   ],
+   "state": "closed",
+   "merged_at": "2026-10-30T15:50:50-07:00",
+   "updated_at": "2026-10-02T17:44:28Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 42352,
+   "title": "[RL] Return replay outputs through a Mooncake output store",
+   "baseline_topics": [
+    "hidden"
+   ],
+   "state": "closed",
+   "merged_at": null,
+   "updated_at": "2026-10-03T06:29:45Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 42647,
+   "title": "[Feat] RL: Add radix transfer plugins",
+   "baseline_topics": [
+    "hidden"
+   ],
+   "state": "closed",
+   "merged_at": "2026-10-23T06:17:53Z",
+   "updated_at": "2026-10-23T06:17:55Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 42802,
+   "title": "[Speculative] Capture reusable verification sampling in CUDA graphs",
+   "baseline_topics": [
+    "sampling_mask"
+   ],
+   "state": "open",
+   "merged_at": null,
+   "updated_at": "2026-10-06T20:42:48Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 43044,
+   "title": "[sglang-miles] Return sampling masks for chain EAGLE/NEXTN decoding",
+   "baseline_topics": [
+    "sampling_mask"
+   ],
+   "state": "closed",
+   "merged_at": null,
+   "updated_at": "2026-10-08T03:44:00Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 43047,
+   "title": "[sglang-miles] Return sampling masks for chain EAGLE/NEXTN decoding",
+   "baseline_topics": [
+    "sampling_mask"
+   ],
+   "state": "closed",
+   "merged_at": null,
+   "updated_at": "2026-11-30T01:12:27Z",
+   "in_window_activity": true
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 43346,
+   "title": "[Sampler] Sort only the max(top_k) leading columns in the torch sampler",
+   "baseline_topics": [
+    "sampling_mask"
+   ],
+   "state": "closed",
+   "merged_at": "2026-10-11T08:01:00Z",
+   "updated_at": "2026-10-11T08:01:00Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 43449,
+   "title": "[Feat] spec: Capture aux hidden states on the target without a speculative draft",
+   "baseline_topics": [
+    "hidden_states"
+   ],
+   "state": "closed",
+   "merged_at": "2026-10-26T23:18:44Z",
+   "updated_at": "2026-10-26T23:18:45Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 43450,
+   "title": "[Feat] scheduler: Add forward observer and deferred responses for plugins",
+   "baseline_topics": [
+    "hidden"
+   ],
+   "state": "closed",
+   "merged_at": "2026-10-27T20:37:13Z",
+   "updated_at": "2026-10-27T20:37:13Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 43502,
+   "title": "[Fix] DSv4.1: Size the encoder-replay SWA pool by the DSpark draft's stages, and keep more prefix tails",
+   "baseline_topics": [
+    "hidden"
+   ],
+   "state": "merged",
+   "merged_at": "2026-10-15T05:04:59Z",
+   "updated_at": "2026-10-10T06:23:19Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 43517,
+   "title": "[Feat] [NPU] sampling: Add sampling-mask support for Ascend",
+   "baseline_topics": [
+    "hidden"
+   ],
+   "state": "closed",
+   "merged_at": "2026-11-12T01:52:37Z",
+   "updated_at": "2026-11-12T01:52:38Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 43744,
+   "title": "[Feat] spec: Add aux hidden-state capture for Granite and GraniteMoe targets",
+   "baseline_topics": [
+    "hidden"
+   ],
+   "state": "open",
+   "merged_at": null,
+   "updated_at": "2026-10-12T02:18:27Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 43854,
+   "title": "Fix autograd retention in CUDA graph capture tail hooks",
+   "baseline_topics": [
+    "hidden"
+   ],
+   "state": "merged",
+   "merged_at": "2026-10-12T19:31:19Z",
+   "updated_at": "2026-10-12T12:13:04Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 43902,
+   "title": "[Refactor] scheduler: Move deferred responses into an object and rename the PD prefill inflight queue to the transfer queue (#43902)",
+   "baseline_topics": [
+    "hidden"
+   ],
+   "state": "closed",
+   "merged_at": "2026-11-01T21:42:33-08:00",
+   "updated_at": null,
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 44568,
+   "title": "[Perf] [NVIDIA] scheduler: Pageable host staging and inline hidden-state/DSpark readback under Confidential Computing",
+   "baseline_topics": [
+    "hidden"
+   ],
+   "state": "merged",
+   "merged_at": "2026-10-16T00:48:50Z",
+   "updated_at": "2026-10-15T19:44:32Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 44850,
+   "title": "[Fix] deepseek-v4.1: Serve prompt-logprob requests under decoder SWA bounded replay",
+   "baseline_topics": [
+    "hidden"
+   ],
+   "state": "merged",
+   "merged_at": "2026-10-17T08:25:34Z",
+   "updated_at": "2026-10-17T04:28:29Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 45096,
+   "title": "[Perf] DSv4/DSv4.1: Skip the pre_hc_head CP gather when DSpark captures aux hidden states",
+   "baseline_topics": [
+    "hidden"
+   ],
+   "state": "open",
+   "merged_at": null,
+   "updated_at": "2026-10-19T05:25:08Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 45142,
+   "title": "[Fix] qwen4_exp: Capture DFlash aux hidden states on Qwen3.8-Flash-Next",
+   "baseline_topics": [
+    "hidden"
+   ],
+   "state": "open",
+   "merged_at": null,
+   "updated_at": "2026-11-05T01:10:59Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 45144,
+   "title": "[Feat] spec: Let out-of-tree platforms provide their own speculative worker",
+   "baseline_topics": [
+    "hidden"
+   ],
+   "state": "closed",
+   "merged_at": "2026-10-24T04:24:59Z",
+   "updated_at": "2026-10-19T09:24:30Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 45145,
+   "title": "[Feat] spec: Let out-of-tree platforms provide EAGLE draft graph runners",
+   "baseline_topics": [
+    "hidden"
+   ],
+   "state": "closed",
+   "merged_at": "2026-10-24T04:28:56Z",
+   "updated_at": "2026-10-19T09:27:06Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 45925,
+   "title": "[Feat] minimax: Support MiniMax-M3.1-Flash",
+   "baseline_topics": [
+    "hidden"
+   ],
+   "state": "closed",
+   "merged_at": "2026-10-26T08:42:30Z",
+   "updated_at": "2026-10-23T01:03:49Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 46080,
+   "title": "[Perf] DFLASH: Verify top-k sampled batches on the all-gathered top-k support (opt-in)",
+   "baseline_topics": [
+    "hidden"
+   ],
+   "state": "closed",
+   "merged_at": null,
+   "updated_at": "2026-11-13T06:58:29Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 46176,
+   "title": "[Perf] dsv41: Trim per-step DSpark decode overhead",
+   "baseline_topics": [
+    "hidden"
+   ],
+   "state": "closed",
+   "merged_at": "2026-10-24T00:24:07Z",
+   "updated_at": "2026-10-23T22:31:23Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 46186,
+   "title": "[Perf] spec: radix top-k for speculative verify target probabilities",
+   "baseline_topics": [
+    "hidden"
+   ],
+   "state": "closed",
+   "merged_at": "2026-11-11T21:28:24Z",
+   "updated_at": "2026-11-11T21:28:24Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 46290,
+   "title": "[Refactor] spec: Resolve draft parallel placement from model declarations",
+   "baseline_topics": [
+    "hidden"
+   ],
+   "state": "closed",
+   "merged_at": "2026-10-25T04:32:34Z",
+   "updated_at": "2026-10-24T12:12:34Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 46320,
+   "title": "[Feat] spec: Support EAGLE3 under pipeline parallelism by relaying au…",
+   "baseline_topics": [
+    "hidden"
+   ],
+   "state": "open",
+   "merged_at": null,
+   "updated_at": "2026-10-24T16:42:00Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 46678,
+   "title": "[RFC] Activation monitors in SGLang",
+   "baseline_topics": [
+    "hidden"
+   ],
+   "state": "open",
+   "merged_at": null,
+   "updated_at": "2026-11-04T17:35:51Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 47047,
+   "title": "[Fix] glm5_next: Gather DFlash aux hidden states for every scattered MoE all-to-all backend",
+   "baseline_topics": [
+    "hidden"
+   ],
+   "state": "closed",
+   "merged_at": "2026-11-22T05:00:00Z",
+   "updated_at": "2026-11-22T05:00:00Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 47072,
+   "title": "[Feat] scheduler: Add typed per-token and per-request customized_info values",
+   "baseline_topics": [
+    "hidden"
+   ],
+   "state": "closed",
+   "merged_at": "2026-10-29T18:01:34Z",
+   "updated_at": "2026-10-28T12:18:38Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 47216,
+   "title": "[Fix] [NPU] dspark: Avoid double-counting verify KV lengths in graph replay",
+   "baseline_topics": [
+    "hidden"
+   ],
+   "state": "closed",
+   "merged_at": "2026-10-30T02:08:02Z",
+   "updated_at": "2026-10-29T07:47:42Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 47445,
+   "title": "[Fix] ipc: Make multimodal payloads, hidden states and weight-update dtypes round-trip under msgpack IPC (#47445)",
+   "baseline_topics": [
+    "hidden"
+   ],
+   "state": "closed",
+   "merged_at": "2026-10-30T13:46:00-07:00",
+   "updated_at": "2026-10-30T09:18:40Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 47493,
+   "title": "[Fix] dp-attention: Trim MLP-sync pad rows from extend outputs before the draft extend",
+   "baseline_topics": [
+    "hidden"
+   ],
+   "state": "closed",
+   "merged_at": "2026-11-09T07:38:11Z",
+   "updated_at": "2026-11-09T07:38:11Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 47750,
+   "title": "[Fix] score: Validate logical item and MIS hidden-state row counts",
+   "baseline_topics": [
+    "hidden"
+   ],
+   "state": "closed",
+   "merged_at": "2026-11-09T20:12:59Z",
+   "updated_at": "2026-11-09T20:12:59Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 47967,
+   "title": "[Fix] [XPU] sampling: Make deterministic top-k renorm reproducible on XPU",
+   "baseline_topics": [
+    "hidden"
+   ],
+   "state": "open",
+   "merged_at": null,
+   "updated_at": "2026-11-24T16:44:49Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 48188,
+   "title": "[Fix] spec: Keep chain MTP prefill hidden states under DP attention",
+   "baseline_topics": [
+    "hidden"
+   ],
+   "state": "open",
+   "merged_at": null,
+   "updated_at": "2026-11-14T18:41:33Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 48412,
+   "title": "[Feat] pp: Relay routed experts through pipeline-parallel stages",
+   "baseline_topics": [
+    "hidden"
+   ],
+   "state": "closed",
+   "merged_at": "2026-11-12T11:48:45Z",
+   "updated_at": "2026-11-12T11:48:46Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 48487,
+   "title": "[Fix] sampler: skip the token-id all-reduce when the TP sync group has one rank",
+   "baseline_topics": [
+    "hidden"
+   ],
+   "state": "closed",
+   "merged_at": "2026-11-06T21:58:58Z",
+   "updated_at": "2026-11-06T21:59:01Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 48569,
+   "title": "[Test] [NPU] return-aux-hidden-states: Add NPU e2e testTest npu return aux hidden states",
+   "baseline_topics": [
+    "hidden"
+   ],
+   "state": "open",
+   "merged_at": null,
+   "updated_at": "2026-11-05T06:41:04Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 48659,
+   "title": "[Fix] tbo: Preserve child offsets and auxiliary hidden states",
+   "baseline_topics": [
+    "hidden"
+   ],
+   "state": "closed",
+   "merged_at": null,
+   "updated_at": "2026-11-16T07:35:52Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 48660,
+   "title": "[Bug] TBO can change deterministic prefill outputs and drop speculative auxiliary hidden states",
+   "baseline_topics": [
+    "hidden"
+   ],
+   "state": "open",
+   "merged_at": null,
+   "updated_at": "2026-11-05T13:18:37Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 49664,
+   "title": "[Perf] dflash: Keep a sliding-window MLA draft's KV in a per-request ring (#49664)",
+   "baseline_topics": [
+    "hidden"
+   ],
+   "state": "closed",
+   "merged_at": "2026-11-11T19:09:14-08:00",
+   "updated_at": "2026-11-10T22:52:06Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 50039,
+   "title": "[Fix] deepseek-v4.1: Preserve compact DSpark outputs with CP bounded replay",
+   "baseline_topics": [
+    "hidden"
+   ],
+   "state": "closed",
+   "merged_at": "2026-11-13T15:28:03Z",
+   "updated_at": "2026-11-13T15:28:03Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 50126,
+   "title": "[Perf] tokenizer: Return output sampling masks as flat arrays on request",
+   "baseline_topics": [
+    "hidden"
+   ],
+   "state": "closed",
+   "merged_at": "2026-11-17T19:45:02Z",
+   "updated_at": "2026-11-17T21:03:41Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 50155,
+   "title": "[Feat] sampling: Return sampling logprobs without the sampling mask",
+   "baseline_topics": [
+    "hidden"
+   ],
+   "state": "closed",
+   "merged_at": null,
+   "updated_at": "2026-11-30T19:52:03Z",
+   "in_window_activity": true
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 50555,
+   "title": "[Fix] rust-server: Refuse return_hidden_states above the server's mode (#50555)",
+   "baseline_topics": [
+    "hidden"
+   ],
+   "state": "closed",
+   "merged_at": "2026-11-16T09:43:33-08:00",
+   "updated_at": "2026-11-14T22:50:54Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 50859,
+   "title": "[Fix] tokenizer: Return sampling masks on requests aborted from the waiting queue",
+   "baseline_topics": [
+    "hidden"
+   ],
+   "state": "closed",
+   "merged_at": "2026-11-21T02:43:16Z",
+   "updated_at": "2026-11-23T06:11:43Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 50879,
+   "title": "[Bug] /generate rejects \"return_hidden_states\": \"last\" since 0.5.22 (0.5.21 accepted it)",
+   "baseline_topics": [
+    "hidden"
+   ],
+   "state": "open",
+   "merged_at": null,
+   "updated_at": "2026-11-17T01:11:35Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 51378,
+   "title": "[cherrypick from #50859] [Fix] tokenizer: Return sampling masks on requests aborted from the waiting queue",
+   "baseline_topics": [
+    "hidden"
+   ],
+   "state": "closed",
+   "merged_at": null,
+   "updated_at": "2026-11-30T19:51:57Z",
+   "in_window_activity": true
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 51475,
+   "title": "[Fix] api: Fix return_hidden_states on /generate: \"last\", the response shape, a list for one prompt",
+   "baseline_topics": [
+    "hidden"
+   ],
+   "state": "open",
+   "merged_at": null,
+   "updated_at": "2026-12-06T04:13:01Z",
+   "in_window_activity": true
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 51566,
+   "title": "[Fix] cuda-graph: Pack prefill aux hidden states into one runner-owned buffer",
+   "baseline_topics": [
+    "hidden"
+   ],
+   "state": "open",
+   "merged_at": null,
+   "updated_at": "2026-12-07T04:04:28Z",
+   "in_window_activity": true
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 51926,
+   "title": "[Feat] inkling2: Support Inkling-2-Mini (#51926)",
+   "baseline_topics": [
+    "sampling"
+   ],
+   "state": "closed",
+   "merged_at": "2026-11-26T12:45:24+08:00",
+   "updated_at": "2026-11-20T20:13:26Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 52270,
+   "title": "[Refactor] sampling: Build seeds and sampling-mask rows per step; drop SamplingBatchInfo filter/merge (#52270)",
+   "baseline_topics": [
+    "sampling"
+   ],
+   "state": "closed",
+   "merged_at": "2026-11-22T03:43:54-08:00",
+   "updated_at": "2026-11-22T09:31:15Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 52507,
+   "title": "[Fix] cuda-graph: Keep full aux hidden states in breakable prefill replays with SP",
+   "baseline_topics": [
+    "sampling"
+   ],
+   "state": "open",
+   "merged_at": null,
+   "updated_at": "2026-11-23T08:15:43Z",
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 53074,
+   "title": "[Fix] tbo: Rebase child extend offsets and capture aux hidden states in overlapped layers",
+   "baseline_topics": [
+    "sampling"
+   ],
+   "state": "open",
+   "merged_at": null,
+   "updated_at": "2026-12-10T10:52:08Z",
+   "in_window_activity": true
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 53153,
+   "title": "[Feat] pd: Answer a one-token request on the prefill server without a decode (#53153)",
+   "baseline_topics": [
+    "sampling"
+   ],
+   "state": "closed",
+   "merged_at": "2026-11-26T19:12:14+08:00",
+   "updated_at": null,
+   "in_window_activity": false
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 53418,
+   "title": "[Fix] Match prefill sampling masks to emitted tokens",
+   "baseline_topics": [
+    "sampling"
+   ],
+   "state": "open",
+   "merged_at": null,
+   "updated_at": "2026-11-26T16:40:15Z",
+   "in_window_activity": false
+  }
+ ],
+ "candidate_decisions": [
+  {
+   "repository": "sgl-project/sglang",
+   "number": 57099,
+   "kind": "pr",
+   "title": "[Fix] [Intel] sampler: Keep MIN/MAX token syncs off oneCCL's sum-only Arc all-reduce",
+   "decision": "背景/边缘/无实质活动",
+   "reason": "按实际代码相关性和本期事件筛选；不将通用模型内部 hidden 张量使用、池化/嵌入任务、仅引用或纯 CI/时序调整计为输出接口新增",
+   "url": "https://github.com/sgl-project/sglang/pull/57099",
+   "state": "open",
+   "updated_at": "2026-12-10T21:29:10Z"
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 57080,
+   "kind": "pr",
+   "title": "[Fix] serving: Encode base64 response fields little-endian on any host",
+   "decision": "背景/边缘/无实质活动",
+   "reason": "按实际代码相关性和本期事件筛选；不将通用模型内部 hidden 张量使用、池化/嵌入任务、仅引用或纯 CI/时序调整计为输出接口新增",
+   "url": "https://github.com/sgl-project/sglang/pull/57080",
+   "state": "open",
+   "updated_at": "2026-12-10T19:11:21Z"
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 57079,
+   "kind": "issue",
+   "title": "[Bug] base64 logprob, sampling-mask and routed-experts fields are host-endian, garbled on big-endian hosts",
+   "decision": "纳入主代理核心判断",
+   "reason": "按实际代码相关性和本期事件筛选；不将通用模型内部 hidden 张量使用、池化/嵌入任务、仅引用或纯 CI/时序调整计为输出接口新增",
+   "url": "https://github.com/sgl-project/sglang/issues/57079",
+   "state": "open",
+   "updated_at": "2026-12-10T19:10:37Z"
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 56945,
+   "kind": "pr",
+   "title": "[Test] [NPU] rl: Skip GLM-5.2 routed expert tests when model is unavailable",
+   "decision": "背景/边缘/无实质活动",
+   "reason": "按实际代码相关性和本期事件筛选；不将通用模型内部 hidden 张量使用、池化/嵌入任务、仅引用或纯 CI/时序调整计为输出接口新增",
+   "url": "https://github.com/sgl-project/sglang/pull/56945",
+   "state": "open",
+   "updated_at": "2026-12-10T06:24:19Z"
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 56799,
+   "kind": "pr",
+   "title": "[Feat] [NPU] eagle: Capture sampling masks with the fixed Ascend verifier",
+   "decision": "纳入主代理核心判断",
+   "reason": "按实际代码相关性和本期事件筛选；不将通用模型内部 hidden 张量使用、池化/嵌入任务、仅引用或纯 CI/时序调整计为输出接口新增",
+   "url": "https://github.com/sgl-project/sglang/pull/56799",
+   "state": "open",
+   "updated_at": "2026-12-10T13:31:36Z"
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 56798,
+   "kind": "pr",
+   "title": "[Feat] EAGLE: Extend sampling-mask capture to additional CUDA verifier modes",
+   "decision": "背景/边缘/无实质活动",
+   "reason": "按实际代码相关性和本期事件筛选；不将通用模型内部 hidden 张量使用、池化/嵌入任务、仅引用或纯 CI/时序调整计为输出接口新增",
+   "url": "https://github.com/sgl-project/sglang/pull/56798",
+   "state": "open",
+   "updated_at": "2026-12-10T13:28:46Z"
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 56796,
+   "kind": "pr",
+   "title": "[Feat] speculative: Capture committed sampling rows for Frozen-KV MTP",
+   "decision": "背景/边缘/无实质活动",
+   "reason": "按实际代码相关性和本期事件筛选；不将通用模型内部 hidden 张量使用、池化/嵌入任务、仅引用或纯 CI/时序调整计为输出接口新增",
+   "url": "https://github.com/sgl-project/sglang/pull/56796",
+   "state": "closed",
+   "updated_at": "2026-12-10T09:26:54Z"
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 56795,
+   "kind": "pr",
+   "title": "[Feat] eagle: Capture committed sampling rows for multilayer trees",
+   "decision": "背景/边缘/无实质活动",
+   "reason": "按实际代码相关性和本期事件筛选；不将通用模型内部 hidden 张量使用、池化/嵌入任务、仅引用或纯 CI/时序调整计为输出接口新增",
+   "url": "https://github.com/sgl-project/sglang/pull/56795",
+   "state": "closed",
+   "updated_at": "2026-12-10T09:26:55Z"
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 56794,
+   "kind": "pr",
+   "title": "[Feat] eagle: Capture sampling masks for classic chain rejection",
+   "decision": "背景/边缘/无实质活动",
+   "reason": "按实际代码相关性和本期事件筛选；不将通用模型内部 hidden 张量使用、池化/嵌入任务、仅引用或纯 CI/时序调整计为输出接口新增",
+   "url": "https://github.com/sgl-project/sglang/pull/56794",
+   "state": "closed",
+   "updated_at": "2026-12-10T09:26:54Z"
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 56791,
+   "kind": "pr",
+   "title": "[Feat] Speculative decoding: Support top-p-only sampling masks in DFlash and DSpark",
+   "decision": "纳入主代理核心判断",
+   "reason": "按实际代码相关性和本期事件筛选；不将通用模型内部 hidden 张量使用、池化/嵌入任务、仅引用或纯 CI/时序调整计为输出接口新增",
+   "url": "https://github.com/sgl-project/sglang/pull/56791",
+   "state": "open",
+   "updated_at": "2026-12-10T13:48:10Z"
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 56790,
+   "kind": "pr",
+   "title": "[Feat] Sampling: Support unbounded min-p sampling-mask capture",
+   "decision": "纳入主代理核心判断",
+   "reason": "按实际代码相关性和本期事件筛选；不将通用模型内部 hidden 张量使用、池化/嵌入任务、仅引用或纯 CI/时序调整计为输出接口新增",
+   "url": "https://github.com/sgl-project/sglang/pull/56790",
+   "state": "open",
+   "updated_at": "2026-12-10T13:47:49Z"
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 56613,
+   "kind": "pr",
+   "title": "[Perf] sampling: Guard bounded PyTorch sampling-mask capture",
+   "decision": "背景/边缘/无实质活动",
+   "reason": "按实际代码相关性和本期事件筛选；不将通用模型内部 hidden 张量使用、池化/嵌入任务、仅引用或纯 CI/时序调整计为输出接口新增",
+   "url": "https://github.com/sgl-project/sglang/pull/56613",
+   "state": "open",
+   "updated_at": "2026-12-09T11:49:55Z"
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 56430,
+   "kind": "pr",
+   "title": "[Perf] scheduler: Finish a fully cached block-bidirectional state prefill without a forward",
+   "decision": "背景/边缘/无实质活动",
+   "reason": "按实际代码相关性和本期事件筛选；不将通用模型内部 hidden 张量使用、池化/嵌入任务、仅引用或纯 CI/时序调整计为输出接口新增",
+   "url": "https://github.com/sgl-project/sglang/pull/56430",
+   "state": "open",
+   "updated_at": "2026-12-09T21:48:07Z"
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 56223,
+   "kind": "pr",
+   "title": "[Perf] [NPU] sampling: Default sampling_backend to ascend on Ascend NPU",
+   "decision": "背景/边缘/无实质活动",
+   "reason": "按实际代码相关性和本期事件筛选；不将通用模型内部 hidden 张量使用、池化/嵌入任务、仅引用或纯 CI/时序调整计为输出接口新增",
+   "url": "https://github.com/sgl-project/sglang/pull/56223",
+   "state": "open",
+   "updated_at": "2026-12-10T02:33:11Z"
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 56126,
+   "kind": "pr",
+   "title": "[Refactor] kernel_plugins: Give the Kimi K3.1 DFlash runtime round methods in its binding",
+   "decision": "背景/边缘/无实质活动",
+   "reason": "按实际代码相关性和本期事件筛选；不将通用模型内部 hidden 张量使用、池化/嵌入任务、仅引用或纯 CI/时序调整计为输出接口新增",
+   "url": "https://github.com/sgl-project/sglang/pull/56126",
+   "state": "closed",
+   "updated_at": "2026-12-08T02:19:05Z"
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 56076,
+   "kind": "pr",
+   "title": "[Fix] embedding: Honor requested token positions in pooling",
+   "decision": "背景/边缘/无实质活动",
+   "reason": "按实际代码相关性和本期事件筛选；不将通用模型内部 hidden 张量使用、池化/嵌入任务、仅引用或纯 CI/时序调整计为输出接口新增",
+   "url": "https://github.com/sgl-project/sglang/pull/56076",
+   "state": "open",
+   "updated_at": "2026-12-07T21:01:48Z"
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 56045,
+   "kind": "issue",
+   "title": "[Bug] `wide_row_softmax_triton` (& `uno_tree._candidate_lse_partials_kernel`): all-`-inf` block NaN poisoning and hardcoded `logits` row stride",
+   "decision": "背景/边缘/无实质活动",
+   "reason": "按实际代码相关性和本期事件筛选；不将通用模型内部 hidden 张量使用、池化/嵌入任务、仅引用或纯 CI/时序调整计为输出接口新增",
+   "url": "https://github.com/sgl-project/sglang/issues/56045",
+   "state": "open",
+   "updated_at": "2026-12-07T17:37:02Z"
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 55748,
+   "kind": "pr",
+   "title": "[Perf] sampler: Keep the bounded top-k sort for sampling-mask capture",
+   "decision": "背景/边缘/无实质活动",
+   "reason": "按实际代码相关性和本期事件筛选；不将通用模型内部 hidden 张量使用、池化/嵌入任务、仅引用或纯 CI/时序调整计为输出接口新增",
+   "url": "https://github.com/sgl-project/sglang/pull/55748",
+   "state": "open",
+   "updated_at": "2026-12-06T06:53:28Z"
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 55664,
+   "kind": "pr",
+   "title": "[Fix] scheduler: Fix dead abort check after creating request from session",
+   "decision": "背景/边缘/无实质活动",
+   "reason": "按实际代码相关性和本期事件筛选；不将通用模型内部 hidden 张量使用、池化/嵌入任务、仅引用或纯 CI/时序调整计为输出接口新增",
+   "url": "https://github.com/sgl-project/sglang/pull/55664",
+   "state": "open",
+   "updated_at": "2026-12-05T21:58:31Z"
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 55158,
+   "kind": "pr",
+   "title": "[Refactor] scheduler: Commit queued results in the sampling barrier for first-row-only processors",
+   "decision": "背景/边缘/无实质活动",
+   "reason": "按实际代码相关性和本期事件筛选；不将通用模型内部 hidden 张量使用、池化/嵌入任务、仅引用或纯 CI/时序调整计为输出接口新增",
+   "url": "https://github.com/sgl-project/sglang/pull/55158",
+   "state": "closed",
+   "updated_at": "2026-12-04T00:10:19Z"
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 54904,
+   "kind": "issue",
+   "title": "PyTorch sampler: use the `torch.topk(max_top_k)` shortcut when capturing the sampling mask",
+   "decision": "背景/边缘/无实质活动",
+   "reason": "按实际代码相关性和本期事件筛选；不将通用模型内部 hidden 张量使用、池化/嵌入任务、仅引用或纯 CI/时序调整计为输出接口新增",
+   "url": "https://github.com/sgl-project/sglang/issues/54904",
+   "state": "open",
+   "updated_at": "2026-12-06T02:19:13Z"
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 54804,
+   "kind": "pr",
+   "title": "[Fix] pd: Require equal aux row sizes except for hidden states",
+   "decision": "背景/边缘/无实质活动",
+   "reason": "按实际代码相关性和本期事件筛选；不将通用模型内部 hidden 张量使用、池化/嵌入任务、仅引用或纯 CI/时序调整计为输出接口新增",
+   "url": "https://github.com/sgl-project/sglang/pull/54804",
+   "state": "closed",
+   "updated_at": "2026-12-04T00:09:57Z"
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 54739,
+   "kind": "pr",
+   "title": "[Fix] dflash: Capture sampling masks from adjusted verify inputs",
+   "decision": "纳入主代理核心判断",
+   "reason": "按实际代码相关性和本期事件筛选；不将通用模型内部 hidden 张量使用、池化/嵌入任务、仅引用或纯 CI/时序调整计为输出接口新增",
+   "url": "https://github.com/sgl-project/sglang/pull/54739",
+   "state": "open",
+   "updated_at": "2026-12-02T19:27:30Z"
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 54738,
+   "kind": "pr",
+   "title": "[Fix] sampling: Use the preceding CDF entry for the PyTorch top-p cutoff",
+   "decision": "背景/边缘/无实质活动",
+   "reason": "按实际代码相关性和本期事件筛选；不将通用模型内部 hidden 张量使用、池化/嵌入任务、仅引用或纯 CI/时序调整计为输出接口新增",
+   "url": "https://github.com/sgl-project/sglang/pull/54738",
+   "state": "open",
+   "updated_at": "2026-12-09T06:45:52Z"
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 54724,
+   "kind": "issue",
+   "title": "[Bug] DFlashWorkerV2 and DSparkWorkerV2 capture speculative sampling masks from pre-adjust logits/sampling_info",
+   "decision": "纳入主代理核心判断",
+   "reason": "按实际代码相关性和本期事件筛选；不将通用模型内部 hidden 张量使用、池化/嵌入任务、仅引用或纯 CI/时序调整计为输出接口新增",
+   "url": "https://github.com/sgl-project/sglang/issues/54724",
+   "state": "open",
+   "updated_at": "2026-12-02T14:31:44Z"
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 54673,
+   "kind": "pr",
+   "title": "[Perf] spec: Remove redundant clones from sampling mask capture",
+   "decision": "背景/边缘/无实质活动",
+   "reason": "按实际代码相关性和本期事件筛选；不将通用模型内部 hidden 张量使用、池化/嵌入任务、仅引用或纯 CI/时序调整计为输出接口新增",
+   "url": "https://github.com/sgl-project/sglang/pull/54673",
+   "state": "open",
+   "updated_at": "2026-12-02T09:24:49Z"
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 54627,
+   "kind": "pr",
+   "title": "[Fix] scoring: Reject multi-item delimiter positions outside the prompt",
+   "decision": "背景/边缘/无实质活动",
+   "reason": "按实际代码相关性和本期事件筛选；不将通用模型内部 hidden 张量使用、池化/嵌入任务、仅引用或纯 CI/时序调整计为输出接口新增",
+   "url": "https://github.com/sgl-project/sglang/pull/54627",
+   "state": "open",
+   "updated_at": "2026-12-02T07:40:09Z"
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 54507,
+   "kind": "pr",
+   "title": "[Perf] [NVIDIA] sampler: Sample directly from logits with FlashInfer",
+   "decision": "背景/边缘/无实质活动",
+   "reason": "按实际代码相关性和本期事件筛选；不将通用模型内部 hidden 张量使用、池化/嵌入任务、仅引用或纯 CI/时序调整计为输出接口新增",
+   "url": "https://github.com/sgl-project/sglang/pull/54507",
+   "state": "open",
+   "updated_at": "2026-12-01T20:28:07Z"
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 53952,
+   "kind": "pr",
+   "title": "[sglang-miles] Keep an admission abort's error when its stub skips the sampler",
+   "decision": "背景/边缘/无实质活动",
+   "reason": "按实际代码相关性和本期事件筛选；不将通用模型内部 hidden 张量使用、池化/嵌入任务、仅引用或纯 CI/时序调整计为输出接口新增",
+   "url": "https://github.com/sgl-project/sglang/pull/53952",
+   "state": "open",
+   "updated_at": "2026-12-03T18:54:43Z"
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 53657,
+   "kind": "pr",
+   "title": "[Refactor] sampling: Group `SamplingBatchInfo` by writer and make `set_step_state` the one launch writer",
+   "decision": "背景/边缘/无实质活动",
+   "reason": "按实际代码相关性和本期事件筛选；不将通用模型内部 hidden 张量使用、池化/嵌入任务、仅引用或纯 CI/时序调整计为输出接口新增",
+   "url": "https://github.com/sgl-project/sglang/pull/53657",
+   "state": "closed",
+   "updated_at": "2026-11-30T02:47:40Z"
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 53538,
+   "kind": "pr",
+   "title": "[Feat] spec: Support AngelSpec DFly2 speculative decoding for DeepSeek-V4.1-Flash",
+   "decision": "背景/边缘/无实质活动",
+   "reason": "按实际代码相关性和本期事件筛选；不将通用模型内部 hidden 张量使用、池化/嵌入任务、仅引用或纯 CI/时序调整计为输出接口新增",
+   "url": "https://github.com/sgl-project/sglang/pull/53538",
+   "state": "open",
+   "updated_at": "2026-11-27T09:21:33Z"
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 53410,
+   "kind": "pr",
+   "title": "[Feat] sampling: Capture committed rows from the CUDA tree verifier",
+   "decision": "背景/边缘/无实质活动",
+   "reason": "按实际代码相关性和本期事件筛选；不将通用模型内部 hidden 张量使用、池化/嵌入任务、仅引用或纯 CI/时序调整计为输出接口新增",
+   "url": "https://github.com/sgl-project/sglang/pull/53410",
+   "state": "closed",
+   "updated_at": "2026-12-10T11:16:42Z"
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 53405,
+   "kind": "pr",
+   "title": "[Feat] sampling: Support bounded top-p-only masks and align prefill rows",
+   "decision": "背景/边缘/无实质活动",
+   "reason": "按实际代码相关性和本期事件筛选；不将通用模型内部 hidden 张量使用、池化/嵌入任务、仅引用或纯 CI/时序调整计为输出接口新增",
+   "url": "https://github.com/sgl-project/sglang/pull/53405",
+   "state": "open",
+   "updated_at": "2026-12-10T03:57:41Z"
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 51952,
+   "kind": "pr",
+   "title": "[Perf] scheduler: Send a finished request's final output before its KV release",
+   "decision": "背景/边缘/无实质活动",
+   "reason": "按实际代码相关性和本期事件筛选；不将通用模型内部 hidden 张量使用、池化/嵌入任务、仅引用或纯 CI/时序调整计为输出接口新增",
+   "url": "https://github.com/sgl-project/sglang/pull/51952",
+   "state": "closed",
+   "updated_at": "2026-12-09T06:19:13Z"
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 51745,
+   "kind": "pr",
+   "title": "[Feat] sampling: Omit the sampling fields for a request that filters nothing",
+   "decision": "背景/边缘/无实质活动",
+   "reason": "按实际代码相关性和本期事件筛选；不将通用模型内部 hidden 张量使用、池化/嵌入任务、仅引用或纯 CI/时序调整计为输出接口新增",
+   "url": "https://github.com/sgl-project/sglang/pull/51745",
+   "state": "open",
+   "updated_at": "2026-12-01T14:45:12Z"
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 51744,
+   "kind": "pr",
+   "title": "[Feat] sampling: Return sampling logprobs and masks through two independent flags",
+   "decision": "背景/边缘/无实质活动",
+   "reason": "按实际代码相关性和本期事件筛选；不将通用模型内部 hidden 张量使用、池化/嵌入任务、仅引用或纯 CI/时序调整计为输出接口新增",
+   "url": "https://github.com/sgl-project/sglang/pull/51744",
+   "state": "open",
+   "updated_at": "2026-12-04T07:30:48Z"
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 51655,
+   "kind": "pr",
+   "title": "[Feat] tracing: Record why requests failed, and mark only server faults as errors",
+   "decision": "背景/边缘/无实质活动",
+   "reason": "按实际代码相关性和本期事件筛选；不将通用模型内部 hidden 张量使用、池化/嵌入任务、仅引用或纯 CI/时序调整计为输出接口新增",
+   "url": "https://github.com/sgl-project/sglang/pull/51655",
+   "state": "open",
+   "updated_at": "2026-12-07T07:57:12Z"
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 51653,
+   "kind": "pr",
+   "title": "[Fix] sampling: Prevent truncated speculative masks in mixed top-k batches",
+   "decision": "背景/边缘/无实质活动",
+   "reason": "按实际代码相关性和本期事件筛选；不将通用模型内部 hidden 张量使用、池化/嵌入任务、仅引用或纯 CI/时序调整计为输出接口新增",
+   "url": "https://github.com/sgl-project/sglang/pull/51653",
+   "state": "open",
+   "updated_at": "2026-12-01T08:50:34Z"
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 51378,
+   "kind": "pr",
+   "title": "[cherrypick from #50859] [Fix] tokenizer: Return sampling masks on requests aborted from the waiting queue",
+   "decision": "背景/边缘/无实质活动",
+   "reason": "按实际代码相关性和本期事件筛选；不将通用模型内部 hidden 张量使用、池化/嵌入任务、仅引用或纯 CI/时序调整计为输出接口新增",
+   "url": "https://github.com/sgl-project/sglang/pull/51378",
+   "state": "closed",
+   "updated_at": "2026-11-30T19:51:57Z"
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 51377,
+   "kind": "pr",
+   "title": "[cherrypick from #50155] [Feat] sampling: Return sampling logprobs without the sampling mask",
+   "decision": "背景/边缘/无实质活动",
+   "reason": "按实际代码相关性和本期事件筛选；不将通用模型内部 hidden 张量使用、池化/嵌入任务、仅引用或纯 CI/时序调整计为输出接口新增",
+   "url": "https://github.com/sgl-project/sglang/pull/51377",
+   "state": "closed",
+   "updated_at": "2026-11-30T19:51:57Z"
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 50172,
+   "kind": "pr",
+   "title": "[Feat] http_server: Compress response bodies for clients that accept zstd",
+   "decision": "背景/边缘/无实质活动",
+   "reason": "按实际代码相关性和本期事件筛选；不将通用模型内部 hidden 张量使用、池化/嵌入任务、仅引用或纯 CI/时序调整计为输出接口新增",
+   "url": "https://github.com/sgl-project/sglang/pull/50172",
+   "state": "open",
+   "updated_at": "2026-12-04T16:14:57Z"
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 50155,
+   "kind": "pr",
+   "title": "[Feat] sampling: Return sampling logprobs without the sampling mask",
+   "decision": "背景/边缘/无实质活动",
+   "reason": "按实际代码相关性和本期事件筛选；不将通用模型内部 hidden 张量使用、池化/嵌入任务、仅引用或纯 CI/时序调整计为输出接口新增",
+   "url": "https://github.com/sgl-project/sglang/pull/50155",
+   "state": "closed",
+   "updated_at": "2026-11-30T19:52:03Z"
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 49352,
+   "kind": "pr",
+   "title": "[Fix] disagg: Notify decode when prefill aborts a request",
+   "decision": "背景/边缘/无实质活动",
+   "reason": "按实际代码相关性和本期事件筛选；不将通用模型内部 hidden 张量使用、池化/嵌入任务、仅引用或纯 CI/时序调整计为输出接口新增",
+   "url": "https://github.com/sgl-project/sglang/pull/49352",
+   "state": "closed",
+   "updated_at": "2026-12-03T03:35:08Z"
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 48090,
+   "kind": "pr",
+   "title": "[Perf] [AMD] spec: Skip the vocabulary-wide sort in MTP rejection-sampling verify",
+   "decision": "背景/边缘/无实质活动",
+   "reason": "按实际代码相关性和本期事件筛选；不将通用模型内部 hidden 张量使用、池化/嵌入任务、仅引用或纯 CI/时序调整计为输出接口新增",
+   "url": "https://github.com/sgl-project/sglang/pull/48090",
+   "state": "open",
+   "updated_at": "2026-12-10T20:33:25Z"
+  },
+  {
+   "repository": "sgl-project/sglang",
+   "number": 43047,
+   "kind": "pr",
+   "title": "[sglang-miles] Return sampling masks for chain EAGLE/NEXTN decoding",
+   "decision": "背景/边缘/无实质活动",
+   "reason": "按实际代码相关性和本期事件筛选；不将通用模型内部 hidden 张量使用、池化/嵌入任务、仅引用或纯 CI/时序调整计为输出接口新增",
+   "url": "https://github.com/sgl-project/sglang/pull/43047",
+   "state": "closed",
+   "updated_at": "2026-11-30T01:12:27Z"
+  }
+ ]
+}

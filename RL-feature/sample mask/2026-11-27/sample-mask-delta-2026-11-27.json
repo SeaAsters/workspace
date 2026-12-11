@@ -6,13 +6,13 @@
  "topic": "sampling",
  "window_semantics": "UTC [2026-11-20T06:54:42Z, cutoff)",
  "start_utc": "2026-11-20T06:54:42Z",
- "end_utc_exclusive": "2026-11-27T02:00:22Z",
- "cutoff_utc": "2026-11-27T02:00:22Z",
+ "end_utc_exclusive": "2026-11-27T01:49:24Z",
+ "cutoff_utc": "2026-11-27T01:49:24Z",
  "main_sha": "93939d5534df01946af942b3fdbeed96d0061969",
  "main_shas": {
   "sgl-project/sglang": "93939d5534df01946af942b3fdbeed96d0061969"
  },
- "main_observed_utc": "2026-11-27T02:00:22Z",
+ "main_observed_utc": "2026-11-27T01:49:24Z",
  "baseline": "接续 2026-11-20 采样 mask 报告；采样 mask 仅跟踪 SGLang",
  "record_count": 4,
  "classification_counts": {
